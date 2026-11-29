@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import math
 from pathlib import Path
 
 import error_taxonomy as tax
@@ -36,6 +37,20 @@ def _load(run_dir: Path) -> list[dict]:
     return list(csv.DictReader(open(run_dir / "scores.csv", encoding="utf-8")))
 
 
+def _sig(x: float, n: int = 6) -> float:
+    """Round to ``n`` significant figures.
+
+    The p-values come from SciPy (Mann-Whitney, chi-squared) and can differ in
+    their last ~ULP between platforms/SciPy builds. Storing them at full float
+    precision would make the committed summary fail an exact-match staleness
+    check for a reason that is not a real change. Six significant figures is far
+    more precision than a p-value is ever read at, and is stable across builds.
+    """
+    if x == 0 or not math.isfinite(x):
+        return x
+    return round(x, -int(math.floor(math.log10(abs(x)))) + (n - 1))
+
+
 def _round_ci(ci: dict, nd: int = 4) -> dict:
     """Keep just the point/interval fields of a bootstrap CI, rounded."""
     return {k: round(ci[k], nd) for k in ("point", "lo", "hi") if k in ci}
@@ -54,7 +69,7 @@ def engine_block(run_dir: Path, *, n_boot: int, seed: int) -> dict | None:
         "cliffs_delta": round(st["cliffs_delta"], 4),
         "effect": st["effect"],
         "prob_superiority": round(st["prob_superiority"], 4),
-        "mannwhitney_p": st["p"],
+        "mannwhitney_p": _sig(st["p"]),
         "mean_gap_ci": _round_ci(ci["gap_ci"]),
         "cliffs_delta_ci": _round_ci(ci["cliffs_delta_ci"]),
         "prob_superiority_ci": _round_ci(ci["prob_superiority_ci"]),
@@ -104,7 +119,7 @@ def pooled_block(runs: dict[str, list[dict]], *, n_boot: int, seed: int) -> dict
         "I2_percent": round(pooled["I2"], 1),
         "Q": round(pooled["Q"], 3),
         "tau2": round(pooled["tau2"], 4),
-        "p_heterogeneity": pooled["p_heterogeneity"],
+        "p_heterogeneity": _sig(pooled["p_heterogeneity"]),
     }
 
 

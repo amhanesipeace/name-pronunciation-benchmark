@@ -14,7 +14,7 @@
       "cliffs_delta": 0.8242,
       "effect": "large",
       "prob_superiority": 0.9121,
-      "mannwhitney_p": 9.168261217785227e-09,
+      "mannwhitney_p": 9.16826e-09,
       "mean_gap_ci": {
         "point": 0.363,
         "lo": 0.2836,
@@ -39,7 +39,7 @@
       "cliffs_delta": 0.2817,
       "effect": "small",
       "prob_superiority": 0.6408,
-      "mannwhitney_p": 0.03016647931853965,
+      "mannwhitney_p": 0.0301665,
       "mean_gap_ci": {
         "point": 0.2599,
         "lo": -0.0451,
@@ -64,7 +64,7 @@
       "cliffs_delta": 0.1175,
       "effect": "negligible",
       "prob_superiority": 0.5587,
-      "mannwhitney_p": 0.21776098212565836,
+      "mannwhitney_p": 0.217761,
       "mean_gap_ci": {
         "point": 0.0371,
         "lo": -0.2371,
@@ -93,7 +93,7 @@
     "I2_percent": 91.9,
     "Q": 24.768,
     "tau2": 0.1726,
-    "p_heterogeneity": 4.184743280161383e-06
+    "p_heterogeneity": 4.18474e-06
   },
   "recovery_rates": {
     "english": {
