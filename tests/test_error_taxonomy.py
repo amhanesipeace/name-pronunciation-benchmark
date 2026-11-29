@@ -74,6 +74,26 @@ def test_summarise_attaches_wilson_ci():
     assert gap["lo"] > 0.0
 
 
+def test_per_language_recovery_breaks_down_by_language():
+    rows = [{"name": "A", "language": "english", "cer": "0.0", "exact_match": "1",
+             "transcription": "A"} for _ in range(4)]
+    # yoruba: 1/2 recovered; igbo: 0/2 recovered.
+    rows += [{"name": "Y1", "language": "yoruba", "cer": "0.0", "exact_match": "1",
+              "transcription": "Y1"},
+             {"name": "Y2", "language": "yoruba", "cer": "0.9", "exact_match": "0",
+              "transcription": "zzz"},
+             {"name": "I1", "language": "igbo", "cer": "0.8", "exact_match": "0",
+              "transcription": "qqq"},
+             {"name": "I2", "language": "igbo", "cer": "0.7", "exact_match": "0",
+              "transcription": "www"}]
+    by = summarise(rows, LEX)["by_language"]
+    assert by["english"]["recovered_rate"] == 1.0 and by["english"]["n"] == 4
+    assert by["yoruba"]["recovered"] == 1 and by["yoruba"]["n"] == 2
+    assert by["igbo"]["recovered"] == 0
+    # every language carries a Wilson CI
+    assert set(by["yoruba"]["recovered_ci"]) >= {"lo", "hi", "n"}
+
+
 def test_render_figure_writes_png(tmp_path):
     rows = [{"name": "A", "language": "english", "cer": "0.0", "exact_match": "1",
              "transcription": "A"},

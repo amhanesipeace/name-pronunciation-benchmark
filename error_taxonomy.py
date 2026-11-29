@@ -73,6 +73,34 @@ def classify(name: str, transcription: str, cer: float, exact: bool,
     return "english_sub" if len(english) / len(toks) >= MAJORITY else "garble"
 
 
+def per_language_recovery(rows: list[dict], lexicon: set[str]) -> dict:
+    """Recovery rate for each language on its own, with a Wilson CI.
+
+    The aggregate English-vs-African gap could in principle be driven by a single
+    language while the others recover fine. Breaking recovery down per language
+    lets that be checked directly: if all three African languages recover poorly
+    with overlapping intervals, the gap is a property of the African names as a
+    group, not an artefact of one language. Returns ``{language: {n, recovered,
+    recovered_rate, recovered_ci}}``.
+    """
+    recovered: Counter = Counter()
+    total: Counter = Counter()
+    for r in rows:
+        lang = r["language"]
+        total[lang] += 1
+        cat = classify(r["name"], r["transcription"], float(r["cer"]),
+                       r.get("exact_match") in ("1", 1, True, "True"), lexicon)
+        if cat == "recovered":
+            recovered[lang] += 1
+    out = {}
+    for lang, n in total.items():
+        rec = recovered[lang]
+        out[lang] = {"n": n, "recovered": rec,
+                     "recovered_rate": rec / n if n else 0.0,
+                     "recovered_ci": wilson_ci(rec, n)}
+    return out
+
+
 def summarise(rows: list[dict], lexicon: set[str]) -> dict:
     """Per-group (english/african) outcome counts and key rates."""
     groups: dict[str, Counter] = {"english": Counter(), "african": Counter()}
@@ -95,6 +123,7 @@ def summarise(rows: list[dict], lexicon: set[str]) -> dict:
     out["recovery_gap"] = proportion_diff_ci(
         en["recovered"], sum(en.values()),
         af["recovered"], sum(af.values()))
+    out["by_language"] = per_language_recovery(rows, lexicon)
     return out
 
 
@@ -191,6 +220,28 @@ def render_markdown(summary: dict, exs: dict) -> str:
         f"- Of the African names that were *not* recovered, at least "
         f"**{100*af.get('english_sub_of_errors',0):.0f}%** were replaced by "
         f"ordinary English words/phrases rather than a novel approximation.",
+    ]
+    by_lang = summary.get("by_language", {})
+    if by_lang:
+        order = ["english"] + sorted(
+            (l for l in by_lang if l != "english"),
+            key=lambda l: by_lang[l]["recovered_rate"], reverse=True)
+        lines += [
+            "",
+            "Recovery broken down per language — the gap is a property of the "
+            "African names as a group, not one language dragging down the rest:",
+            "",
+            "| language | recovered | 95% CI |",
+            "|----------|----------:|:------:|",
+        ]
+        for lang in order:
+            g = by_lang[lang]
+            ci = g["recovered_ci"]
+            lines.append(
+                f"| {lang.capitalize()} | {100*g['recovered_rate']:.0f}% "
+                f"({g['recovered']}/{g['n']}) | {100*ci['lo']:.0f}–"
+                f"{100*ci['hi']:.0f}% |")
+    lines += [
         "",
         "![How the recognizer renders each name](error_taxonomy.png)",
         "",

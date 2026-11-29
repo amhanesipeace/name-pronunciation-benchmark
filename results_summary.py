@@ -80,6 +80,15 @@ def recovery_block(run_dir: Path, lexicon_path: str) -> dict:
         "lo": round(gap.get("lo", 0.0), 4),
         "hi": round(gap.get("hi", 0.0), 4),
     }
+    out["by_language"] = {}
+    for lang, g in summ.get("by_language", {}).items():
+        ci = g.get("recovered_ci", {})
+        out["by_language"][lang] = {
+            "n": g.get("n", 0),
+            "recovered_rate": round(g.get("recovered_rate", 0.0), 4),
+            "recovered_ci": {"lo": round(ci.get("lo", 0.0), 4),
+                             "hi": round(ci.get("hi", 0.0), 4)},
+        }
     return out
 
 

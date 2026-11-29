@@ -122,6 +122,11 @@ recovered, 22% replaced by English words, 50% garbled](docs/error_taxonomy.png)
   African names only 28% (19–41%, n=60).** The gap in recovery is **72 points
   (Newcombe 95% CI 51–81 points)** — a confidence interval on the difference that
   excludes zero, so the recovery gap is not a small-sample fluke.
+- **The failure is not driven by one language.** Broken down per language, all
+  three African languages recover poorly and with overlapping intervals — Hausa
+  35% (95% CI 18–57%), Yoruba 25% (11–47%), Igbo 25% (11–47%) — every one of them
+  far below English's 100% (84–100%). The gap is a property of the African names
+  as a group, not an artefact of a single language.
 - Of the African names that were *not* recovered, **at least 30%** were replaced
   by ordinary English words/phrases (*Adebayo* → "At a bail", *Folake* → "For
   Locker", *Olumide* → "All you might", *Segun* → "second") rather than a novel

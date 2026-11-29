@@ -116,6 +116,40 @@
       "diff": 0.7167,
       "lo": 0.5131,
       "hi": 0.8149
+    },
+    "by_language": {
+      "english": {
+        "n": 20,
+        "recovered_rate": 1.0,
+        "recovered_ci": {
+          "lo": 0.8389,
+          "hi": 1.0
+        }
+      },
+      "yoruba": {
+        "n": 20,
+        "recovered_rate": 0.25,
+        "recovered_ci": {
+          "lo": 0.1119,
+          "hi": 0.4687
+        }
+      },
+      "igbo": {
+        "n": 20,
+        "recovered_rate": 0.25,
+        "recovered_ci": {
+          "lo": 0.1119,
+          "hi": 0.4687
+        }
+      },
+      "hausa": {
+        "n": 20,
+        "recovered_rate": 0.35,
+        "recovered_ci": {
+          "lo": 0.1812,
+          "hi": 0.5671
+        }
+      }
     }
   }
 }
