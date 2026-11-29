@@ -127,19 +127,39 @@ def build_summary(*, n_boot: int = 2000, seed: int = 0,
     }
 
 
-def main():
+def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--n-boot", type=int, default=2000)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--out", default="results_summary.json")
+    ap.add_argument("--check", action="store_true",
+                    help="verify the committed JSON is current (recompute and "
+                         "compare) instead of rewriting it; exit non-zero if stale")
     args = ap.parse_args()
+    out = Path(args.out)
+
+    if args.check:
+        if not out.exists():
+            print(f"{out} does not exist — run `python results_summary.py`.")
+            return 1
+        committed = json.loads(out.read_text(encoding="utf-8"))
+        params = committed.get("bootstrap", {})
+        fresh = build_summary(n_boot=params.get("n_boot", args.n_boot),
+                              seed=params.get("seed", args.seed))
+        # Round-trip through JSON so the comparison matches the on-disk types.
+        if json.loads(json.dumps(fresh)) == committed:
+            print(f"{out} is up to date with the committed scores.")
+            return 0
+        print(f"{out} is STALE — it no longer matches a fresh recompute from the "
+              "scores. Run `make summary` and commit the result.")
+        return 1
 
     summary = build_summary(n_boot=args.n_boot, seed=args.seed)
-    out = Path(args.out)
     out.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(summary, indent=2))
     print(f"Written to {out}")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

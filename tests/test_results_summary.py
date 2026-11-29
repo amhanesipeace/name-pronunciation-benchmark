@@ -5,6 +5,7 @@ recomputed from the committed scores, so a drift between the prose and the data
 fails here. Point estimates are deterministic (asserted tightly); bootstrap CI
 bounds depend on n_boot (asserted with inequalities).
 """
+import json
 from pathlib import Path
 
 import pytest
@@ -55,6 +56,22 @@ def test_recovery_rates_and_wilson_cis(summary):
     # The Newcombe CI on the difference is the rigorous statement: it excludes 0.
     assert rec["gap"]["diff"] > 0.5
     assert rec["gap"]["lo"] > 0.0
+
+
+def test_committed_json_is_not_stale():
+    """The committed results_summary.json must equal a fresh recompute.
+
+    This is the guard that the published source-of-truth file is actually
+    regenerated when the data or the analysis changes — a stale committed JSON
+    would otherwise quote numbers the scripts no longer produce.
+    """
+    path = ROOT / "results_summary.json"
+    if not (ROOT / "outputs" / "scores.csv").exists() or not path.exists():
+        pytest.skip("committed outputs/summary not present")
+    committed = json.loads(path.read_text(encoding="utf-8"))
+    params = committed["bootstrap"]
+    fresh = rs.build_summary(n_boot=params["n_boot"], seed=params["seed"], root=ROOT)
+    assert json.loads(json.dumps(fresh)) == committed
 
 
 def test_summary_is_reproducible():
