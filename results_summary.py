@@ -74,6 +74,12 @@ def recovery_block(run_dir: Path, lexicon_path: str) -> dict:
             "recovered_ci": {"lo": round(ci.get("lo", 0.0), 4),
                              "hi": round(ci.get("hi", 0.0), 4)},
         }
+    gap = summ.get("recovery_gap", {})
+    out["gap"] = {
+        "diff": round(gap.get("diff", 0.0), 4),
+        "lo": round(gap.get("lo", 0.0), 4),
+        "hi": round(gap.get("hi", 0.0), 4),
+    }
     return out
 
 

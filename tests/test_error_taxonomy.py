@@ -68,6 +68,10 @@ def test_summarise_attaches_wilson_ci():
     assert 0.0 < en["lo"] < 1.0 and en["hi"] == 1.0
     af = s["african"]["recovered_ci"]
     assert af["p"] == 0.0 and af["lo"] == 0.0 and 0.0 < af["hi"] < 1.0
+    # The difference CI (English − African) is attached and, here, excludes 0.
+    gap = s["recovery_gap"]
+    assert gap["diff"] == pytest.approx(1.0)      # 5/5 vs 0/5
+    assert gap["lo"] > 0.0
 
 
 def test_render_figure_writes_png(tmp_path):

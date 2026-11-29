@@ -28,7 +28,7 @@ import re
 from collections import Counter
 from pathlib import Path
 
-from ttsbench.stats import wilson_ci
+from ttsbench.stats import proportion_diff_ci, wilson_ci
 
 import matplotlib
 matplotlib.use("Agg")            # headless: render straight to a file
@@ -91,6 +91,10 @@ def summarise(rows: list[dict], lexicon: set[str]) -> dict:
             "recovered_ci": wilson_ci(c["recovered"], n),
             "english_sub_of_errors": c["english_sub"] / errors if errors else 0.0,
         }
+    en, af = groups["english"], groups["african"]
+    out["recovery_gap"] = proportion_diff_ci(
+        en["recovered"], sum(en.values()),
+        af["recovered"], sum(af.values()))
     return out
 
 
@@ -172,14 +176,18 @@ def render_markdown(summary: dict, exs: dict) -> str:
                      f"| {ac} ({100*ac/af_n:.0f}%) |")
     en_ci = en.get("recovered_ci", {})
     af_ci = af.get("recovered_ci", {})
+    gap = summary.get("recovery_gap", {})
     lines += [
         "",
         f"- **English names are recovered {100*en.get('recovered_rate',0):.0f}% "
         f"of the time (95% CI {100*en_ci.get('lo',0):.0f}–"
         f"{100*en_ci.get('hi',0):.0f}%, n={en_ci.get('n',0)}); African names only "
         f"{100*af.get('recovered_rate',0):.0f}% ({100*af_ci.get('lo',0):.0f}–"
-        f"{100*af_ci.get('hi',0):.0f}%, n={af_ci.get('n',0)}).** The intervals do "
-        "not overlap, so the recovery gap is not a small-sample fluke.",
+        f"{100*af_ci.get('hi',0):.0f}%, n={af_ci.get('n',0)}).** The gap in "
+        f"recovery is **{100*gap.get('diff',0):.0f} points (Newcombe 95% CI "
+        f"{100*gap.get('lo',0):.0f}–{100*gap.get('hi',0):.0f} points)** — the "
+        "interval for the difference excludes zero, the rigorous form of the gap "
+        "not being a small-sample fluke.",
         f"- Of the African names that were *not* recovered, at least "
         f"**{100*af.get('english_sub_of_errors',0):.0f}%** were replaced by "
         f"ordinary English words/phrases rather than a novel approximation.",

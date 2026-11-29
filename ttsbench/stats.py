@@ -70,6 +70,39 @@ def wilson_ci(successes: int, n: int, *, z: float = 1.96) -> dict:
             "hi": min(1.0, centre + half), "n": n}
 
 
+def proportion_diff_ci(s1: int, n1: int, s2: int, n2: int, *,
+                       z: float = 1.96) -> dict:
+    """Newcombe's confidence interval for the difference of two proportions.
+
+    For the recovery-rate gap we want a CI on ``p1 - p2`` (English recovered
+    minus African recovered), not two separate intervals. The common shortcut —
+    "the two Wilson intervals do not overlap" — is a *conservative* and informal
+    substitute: non-overlap implies the difference is significant, but overlap
+    does not imply it is not, so it can only ever understate the evidence.
+
+    Newcombe's (1998) MOVER method combines the two individual Wilson intervals
+    (see :func:`wilson_ci`) into a proper interval for the difference that, like
+    Wilson, behaves well near 0/1 and at small n. Writing ``(l_i, u_i)`` for each
+    Wilson interval and ``d = p1 - p2``::
+
+        lo = d - sqrt((p1 - l1)^2 + (u2 - p2)^2)
+        hi = d + sqrt((u1 - p1)^2 + (p2 - l2)^2)
+
+    A difference CI whose lower bound stays above 0 is the rigorous form of
+    "English names are recovered more often." Returns ``{diff, lo, hi, n1, n2}``.
+    """
+    if n1 <= 0 or n2 <= 0:
+        return {"diff": 0.0, "lo": 0.0, "hi": 0.0, "n1": n1, "n2": n2}
+    w1 = wilson_ci(s1, n1, z=z)
+    w2 = wilson_ci(s2, n2, z=z)
+    p1, p2 = w1["p"], w2["p"]
+    diff = p1 - p2
+    lo = diff - math.sqrt((p1 - w1["lo"]) ** 2 + (w2["hi"] - p2) ** 2)
+    hi = diff + math.sqrt((w1["hi"] - p1) ** 2 + (p2 - w2["lo"]) ** 2)
+    return {"diff": diff, "lo": max(-1.0, lo), "hi": min(1.0, hi),
+            "n1": n1, "n2": n2}
+
+
 def probability_of_superiority(a: list[float], b: list[float]) -> float:
     """P(a randomly drawn value from ``a`` exceeds one from ``b``), ties at 0.5.
 

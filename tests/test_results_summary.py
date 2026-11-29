@@ -52,6 +52,9 @@ def test_recovery_rates_and_wilson_cis(summary):
     assert rec["english"]["recovered_ci"]["lo"] < 1.0
     # ...and the two intervals do not overlap (English clearly higher).
     assert rec["english"]["recovered_ci"]["lo"] > rec["african"]["recovered_ci"]["hi"]
+    # The Newcombe CI on the difference is the rigorous statement: it excludes 0.
+    assert rec["gap"]["diff"] > 0.5
+    assert rec["gap"]["lo"] > 0.0
 
 
 def test_summary_is_reproducible():

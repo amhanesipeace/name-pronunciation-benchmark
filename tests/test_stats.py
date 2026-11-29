@@ -4,7 +4,8 @@ import pytest
 from ttsbench.stats import (cliffs_delta, effect_label, cers_by_language,
                             english_vs_african, english_vs_african_permutation,
                             permutation_test, bootstrap_ci,
-                            probability_of_superiority, wilson_ci)
+                            probability_of_superiority, proportion_diff_ci,
+                            wilson_ci)
 
 
 def test_wilson_ci_keeps_extremes_inside_unit_interval():
@@ -23,6 +24,29 @@ def test_wilson_ci_brackets_the_point_and_handles_empty():
     assert r["lo"] < r["p"] < r["hi"]
     assert 0.0 <= r["lo"] and r["hi"] <= 1.0
     assert wilson_ci(0, 0) == {"p": 0.0, "lo": 0.0, "hi": 0.0, "n": 0}
+
+
+def test_proportion_diff_ci_excludes_zero_for_a_real_gap():
+    # English recovered 20/20 vs African 17/60: the difference CI sits well above 0.
+    g = proportion_diff_ci(20, 20, 17, 60)
+    assert g["diff"] == pytest.approx(0.7167, abs=1e-3)
+    assert 0.0 < g["lo"] < g["diff"] < g["hi"] <= 1.0
+    assert g["lo"] > 0.0          # rigorous form of "the gap is not a fluke"
+
+
+def test_proportion_diff_ci_is_antisymmetric_and_brackets_zero():
+    # Swapping the two groups negates the difference and reflects the interval.
+    a = proportion_diff_ci(20, 20, 17, 60)
+    b = proportion_diff_ci(17, 60, 20, 20)
+    assert b["diff"] == pytest.approx(-a["diff"])
+    assert b["lo"] == pytest.approx(-a["hi"])
+    assert b["hi"] == pytest.approx(-a["lo"])
+    # Equal proportions: difference 0, interval straddles 0 (no significant gap).
+    eq = proportion_diff_ci(10, 20, 10, 20)
+    assert eq["diff"] == 0.0 and eq["lo"] < 0.0 < eq["hi"]
+    # Empty group is safe.
+    assert proportion_diff_ci(5, 0, 3, 10) == {"diff": 0.0, "lo": 0.0,
+                                               "hi": 0.0, "n1": 0, "n2": 10}
 
 
 def test_bootstrap_ci_reports_a_reproducible_se():
