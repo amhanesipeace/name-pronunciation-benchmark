@@ -12,6 +12,7 @@
 #   make meta             random-effects pool of the gap across the 3 engines
 #   make summary          machine-readable headline numbers -> results_summary.json
 #   make validate         integrity-check every committed outputs*/scores.csv
+#   make validate-dataset integrity-check the name dataset (data/names*.csv)
 #   make check-summary    verify results_summary.json is current (not stale)
 #   make length-check     robustness: is the gap just a name-length effect?
 #   make influence        robustness: is the gap driven by one language/name?
@@ -40,7 +41,7 @@ endef
 .PHONY: setup gtts gtts-carrier espeak mms mms-carrier errors test all clean \
         sensitivity forest per-language-forest cross-engine length-check influence \
         power taxonomy recovery-threshold profile hardest meta summary validate \
-        check-summary figures
+        check-summary validate-dataset figures
 
 setup:
 	$(PYTHON) -m pip install -r requirements.txt
@@ -105,6 +106,9 @@ summary:
 
 validate:
 	$(PYTHON) validate_scores.py
+
+validate-dataset:
+	$(PYTHON) validate_dataset.py
 
 check-summary:
 	$(PYTHON) results_summary.py --check

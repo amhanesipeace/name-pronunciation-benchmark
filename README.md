@@ -50,6 +50,7 @@ name-pronunciation-benchmark/
   results_summary.py    recompute the headline numbers -> results_summary.json
   results_summary.json  machine-readable source of truth for the quoted numbers
   validate_scores.py    integrity-check the committed score tables (schema + invariants)
+  validate_dataset.py   integrity-check the name dataset (data/names*.csv)
   length_confound.py    robustness check: is the gap just a name-length effect?
   orthography_confound.py robustness check: is the gap just exotic spelling?
   influence.py          robustness check: is the gap driven by one language/name?
