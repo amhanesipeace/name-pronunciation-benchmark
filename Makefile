@@ -17,6 +17,7 @@
 #   make influence        robustness: is the gap driven by one language/name?
 #   make power            how small a sample could still detect the gap?
 #   make taxonomy         how names fail: recovered / English-sub / garbled
+#   make recovery-threshold  robustness: does the recovery gap survive the CER cutoff?
 #   make errors           qualitative error tables from the gTTS run
 #   make figures          regenerate EVERY committed figure/report from the
 #                         committed scores (no TTS/ASR stack; skips sensitivity)
@@ -38,7 +39,8 @@ endef
 
 .PHONY: setup gtts gtts-carrier espeak mms mms-carrier errors test all clean \
         sensitivity forest per-language-forest cross-engine length-check influence \
-        power taxonomy profile hardest meta summary validate check-summary figures
+        power taxonomy recovery-threshold profile hardest meta summary validate \
+        check-summary figures
 
 setup:
 	$(PYTHON) -m pip install -r requirements.txt
@@ -86,6 +88,9 @@ power:
 taxonomy:
 	$(PYTHON) error_taxonomy.py --run outputs
 
+recovery-threshold:
+	$(PYTHON) recovery_threshold.py --run outputs
+
 profile:
 	$(PYTHON) error_profile.py --run outputs
 
@@ -113,6 +118,7 @@ figures:
 	$(PYTHON) per_language_forest.py --run outputs
 	$(PYTHON) cross_engine.py --run-a outputs_gtts_carrier --run-b outputs_mms_carrier
 	$(PYTHON) error_taxonomy.py --run outputs
+	$(PYTHON) recovery_threshold.py --run outputs
 	$(PYTHON) length_confound.py --run outputs
 	$(PYTHON) orthography_confound.py --run outputs
 	$(PYTHON) influence.py --run outputs

@@ -1,0 +1,170 @@
+"""Robustness check: does the recovery gap survive the choice of CER cutoff?
+
+The error taxonomy calls a name "recovered" when it is an exact match or its CER
+is at or below ``RECOVER_CER = 0.15`` (see ``error_taxonomy.py``). That 0.15 is a
+reasonable but *arbitrary* line, and a fair objection is that the whole
+English-vs-African recovery gap is an artefact of where it was drawn.
+
+This sweeps the cutoff across a range and recomputes, at each value, the English
+and African recovery rates and the gap between them with a Newcombe confidence
+interval (see :func:`ttsbench.stats.proportion_diff_ci`). If the gap's interval
+excludes zero at every reasonable cutoff, the finding does not depend on the
+0.15 choice.
+
+On the committed gTTS run it does: the gap narrows as the bar is loosened (a
+looser "recovered" test lets more mangled African names count) but its CI stays
+clear of zero from 0.05 all the way to 0.40.
+
+    python recovery_threshold.py            # docs/recovery_threshold.md + .png
+
+Reproducible from the committed score tables — no TTS/ASR stack required.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+from pathlib import Path
+
+from ttsbench.stats import proportion_diff_ci
+
+import matplotlib
+matplotlib.use("Agg")            # headless: render straight to a file
+from matplotlib.figure import Figure
+
+DEFAULT_THRESHOLDS = [0.05, 0.10, 0.15, 0.20, 0.25, 0.30, 0.40]
+TAXONOMY_DEFAULT = 0.15          # the cutoff error_taxonomy.py actually uses
+
+ENGLISH = "#00b894"              # match comparison_charts.py: two series, every
+AFRICAN = "#5b8cff"              # point also value-labelled, so colour is a cue, not the cue.
+
+
+def _group(language: str) -> str:
+    return "english" if language == "english" else "african"
+
+
+def _recovered(cer: float, exact: bool, threshold: float) -> bool:
+    return exact or cer <= threshold
+
+
+def sweep(rows: list[dict], thresholds=DEFAULT_THRESHOLDS) -> list[dict]:
+    """Recovery rates and the English-African gap CI at each CER cutoff."""
+    parsed = [(_group(r["language"]), float(r["cer"]),
+               r.get("exact_match") in ("1", 1, True, "True")) for r in rows]
+    eng = [(c, e) for g, c, e in parsed if g == "english"]
+    afr = [(c, e) for g, c, e in parsed if g == "african"]
+    out = []
+    for t in thresholds:
+        er = sum(1 for c, e in eng if _recovered(c, e, t))
+        ar = sum(1 for c, e in afr if _recovered(c, e, t))
+        gap = proportion_diff_ci(er, len(eng), ar, len(afr))
+        out.append({
+            "threshold": t,
+            "english_rate": er / len(eng) if eng else 0.0,
+            "african_rate": ar / len(afr) if afr else 0.0,
+            "english_n": len(eng), "african_n": len(afr),
+            "gap": gap["diff"], "gap_lo": gap["lo"], "gap_hi": gap["hi"],
+        })
+    return out
+
+
+def render_figure(rows_sweep: list[dict],
+                  out_path: str | Path = "docs/recovery_threshold.png") -> Path:
+    ts = [r["threshold"] for r in rows_sweep]
+    eng = [100 * r["english_rate"] for r in rows_sweep]
+    afr = [100 * r["african_rate"] for r in rows_sweep]
+    fig = Figure(figsize=(7.2, 4.2), dpi=120)
+    ax = fig.add_subplot(111)
+
+    ax.plot(ts, eng, "-o", color=ENGLISH, lw=2, ms=6, label="English")
+    ax.plot(ts, afr, "-o", color=AFRICAN, lw=2, ms=6, label="African")
+    # Direct value labels at the span ends so colour is never the only cue.
+    for xs, ys, col in ((ts, eng, ENGLISH), (ts, afr, AFRICAN)):
+        for i in (0, len(xs) - 1):
+            ax.annotate(f"{ys[i]:.0f}%", (xs[i], ys[i]),
+                        textcoords="offset points", xytext=(0, 8),
+                        ha="center", fontsize=8, color=col, fontweight="bold")
+    # Mark the taxonomy's actual cutoff.
+    ax.axvline(TAXONOMY_DEFAULT, color="#b0b0b0", ls="--", lw=1)
+    ax.annotate("taxonomy\ndefault 0.15", (TAXONOMY_DEFAULT, 4),
+                xytext=(6, 0), textcoords="offset points", fontsize=8,
+                color="#6b7280", va="bottom")
+
+    ax.set_xlabel('"recovered" CER cutoff')
+    ax.set_ylabel("names recovered (%)")
+    ax.set_title("Recovery gap persists across the CER cutoff", fontsize=12)
+    ax.set_ylim(0, 108)
+    ax.set_xlim(min(ts) - 0.01, max(ts) + 0.02)
+    ax.grid(axis="y", color="#e5e7eb", lw=0.8)
+    for s in ("top", "right"):
+        ax.spines[s].set_visible(False)
+    # The wide empty band between the two curves (mid x-range) is the clear spot.
+    ax.legend(loc="center", bbox_to_anchor=(0.5, 0.78), frameon=False, fontsize=9)
+    fig.tight_layout()
+    out_path = Path(out_path)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out_path, bbox_inches="tight")
+    return out_path
+
+
+def render_markdown(rows_sweep: list[dict]) -> str:
+    en_n = rows_sweep[0]["english_n"] if rows_sweep else 0
+    af_n = rows_sweep[0]["african_n"] if rows_sweep else 0
+    lines = [
+        "# Does the recovery gap survive the choice of CER cutoff?",
+        "",
+        "Generated by `recovery_threshold.py` from the committed gTTS scores. The "
+        "taxonomy calls a name *recovered* at CER ≤ 0.15; this sweeps that "
+        "cutoff and recomputes the English-vs-African recovery gap, with a Newcombe "
+        "95% CI, at each value. A gap whose interval stays clear of zero at every "
+        "reasonable cutoff does not depend on the 0.15 choice.",
+        "",
+        f"English n={en_n}, African n={af_n} (gTTS isolated, clean-baseline run).",
+        "",
+        "| CER cutoff | English | African | gap (points) | Newcombe 95% CI |",
+        "|-----------:|--------:|--------:|-------------:|:---------------:|",
+    ]
+    for r in rows_sweep:
+        mark = " *(default)*" if abs(r["threshold"] - TAXONOMY_DEFAULT) < 1e-9 else ""
+        lines.append(
+            f"| {r['threshold']:.2f}{mark} | {100*r['english_rate']:.0f}% | "
+            f"{100*r['african_rate']:.0f}% | {100*r['gap']:.0f} | "
+            f"[{100*r['gap_lo']:.0f}, {100*r['gap_hi']:.0f}] |")
+    excludes_zero = all(r["gap_lo"] > 0 for r in rows_sweep)
+    lo = min(rows_sweep, key=lambda r: r["gap_lo"])
+    lines += [
+        "",
+        f"- **The gap's confidence interval excludes zero at every cutoff tested**"
+        f"{' ' if excludes_zero else ' — NOT: '}"
+        f"(the weakest is cutoff {lo['threshold']:.2f}, gap "
+        f"{100*lo['gap']:.0f} points, 95% CI [{100*lo['gap_lo']:.0f}, "
+        f"{100*lo['gap_hi']:.0f}]).",
+        "- As expected, loosening the cutoff narrows the gap — a more forgiving "
+        "“recovered” test lets more mangled African names count as "
+        "recovered — but it never closes it. The finding is not an artefact of "
+        "the 0.15 line.",
+        "",
+        "![Recovery gap across the CER cutoff](recovery_threshold.png)",
+    ]
+    return "\n".join(lines) + "\n"
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--run", default="outputs")
+    ap.add_argument("--out", default="docs/recovery_threshold.md")
+    args = ap.parse_args()
+
+    rows = list(csv.DictReader(open(Path(args.run) / "scores.csv", encoding="utf-8")))
+    if not rows:
+        print(f"No scored rows in {args.run}. Run the pipeline first.")
+        return
+    data = sweep(rows)
+    fig = render_figure(data, Path(args.out).with_suffix(".png"))
+    text = render_markdown(data)
+    Path(args.out).write_text(text, encoding="utf-8")
+    print(text)
+    print(f"Written to {args.out} and {fig}")
+
+
+if __name__ == "__main__":
+    main()

@@ -127,6 +127,11 @@ recovered, 22% replaced by English words, 50% garbled](docs/error_taxonomy.png)
   35% (95% CI 18–57%), Yoruba 25% (11–47%), Igbo 25% (11–47%) — every one of them
   far below English's 100% (84–100%). The gap is a property of the African names
   as a group, not an artefact of a single language.
+- **Nor an artefact of the "recovered" cutoff.** Sweeping the CER cutoff that
+  defines *recovered* from 0.05 to 0.40, the English-vs-African recovery gap
+  narrows as the bar is loosened but its Newcombe 95% CI excludes zero at every
+  cutoff — the weakest, at 0.40, is still a 37-point gap (CI [17, 49]). See
+  [`docs/recovery_threshold.md`](docs/recovery_threshold.md).
 - Of the African names that were *not* recovered, **at least 30%** were replaced
   by ordinary English words/phrases (*Adebayo* → "At a bail", *Folake* → "For
   Locker", *Olumide* → "All you might", *Segun* → "second") rather than a novel
