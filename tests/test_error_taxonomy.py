@@ -94,6 +94,16 @@ def test_per_language_recovery_breaks_down_by_language():
     assert set(by["yoruba"]["recovered_ci"]) >= {"lo", "hi", "n"}
 
 
+def test_render_language_figure_writes_png(tmp_path):
+    from error_taxonomy import render_language_figure
+    rows = [{"name": "A", "language": "english", "cer": "0.0", "exact_match": "1",
+             "transcription": "A"} for _ in range(4)]
+    rows += [{"name": "Y", "language": "yoruba", "cer": "0.9", "exact_match": "0",
+              "transcription": "zzz"} for _ in range(4)]
+    out = render_language_figure(summarise(rows, LEX), tmp_path / "lang.png")
+    assert out.exists() and out.stat().st_size > 0
+
+
 def test_render_figure_writes_png(tmp_path):
     rows = [{"name": "A", "language": "english", "cer": "0.0", "exact_match": "1",
              "transcription": "A"},

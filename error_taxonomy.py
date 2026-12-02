@@ -182,6 +182,59 @@ def render_figure(summary: dict, out_path: str | Path = "docs/error_taxonomy.png
     return out_path
 
 
+ENGLISH_COLOUR = "#00b894"       # match comparison_charts.py: English vs African,
+AFRICAN_COLOUR = "#5b8cff"       # every bar also value-labelled (colour is a cue, not the cue).
+
+
+def render_language_figure(summary: dict,
+                           out_path: str | Path = "docs/recovery_by_language.png") -> Path:
+    """Per-language recovery rate with Wilson 95% CI error bars.
+
+    Makes the per-language finding visual: English recovers at 100% while the
+    three African languages sit far below with overlapping intervals, so the gap
+    is a group property, not one language. Uses the by-language block attached by
+    :func:`summarise`.
+    """
+    by = summary.get("by_language", {})
+    if not by:
+        raise ValueError("no per-language data to plot")
+    order = ["english"] + sorted((l for l in by if l != "english"),
+                                 key=lambda l: by[l]["recovered_rate"], reverse=True)
+    rates = [100 * by[l]["recovered_rate"] for l in order]
+    los = [100 * by[l]["recovered_ci"]["lo"] for l in order]
+    his = [100 * by[l]["recovered_ci"]["hi"] for l in order]
+    colours = [ENGLISH_COLOUR if l == "english" else AFRICAN_COLOUR for l in order]
+    # Error bars are the CI half-widths around each rate (asymmetric, so clamp >= 0).
+    err = [[max(0.0, r - lo) for r, lo in zip(rates, los)],
+           [max(0.0, hi - r) for r, hi in zip(rates, his)]]
+
+    fig = Figure(figsize=(7.2, 0.6 * len(order) + 1.4), dpi=120)
+    ax = fig.add_subplot(111)
+    ys = list(range(len(order)))[::-1]        # first entry on top
+    ax.barh(ys, rates, color=colours, height=0.6, zorder=2)
+    ax.errorbar(rates, ys, xerr=err, fmt="none", ecolor="#334155",
+                elinewidth=1.3, capsize=4, zorder=3)
+    for y, l, r, lo, hi in zip(ys, order, rates, los, his):
+        ax.text(min(r + (hi - r) + 4, 100) + 2, y,
+                f"{r:.0f}%  [{lo:.0f}–{hi:.0f}]", va="center", fontsize=8,
+                color="#334155")
+    ax.set_yticks(ys)
+    ax.set_yticklabels([f"{l.capitalize()}\n(n={by[l]['n']})" for l in order], fontsize=9)
+    ax.set_xlim(0, 125)
+    ax.set_xticks([0, 25, 50, 75, 100])
+    ax.set_xlabel("names recovered (%)")
+    ax.set_title("Recovery rate by language (95% Wilson CI)", fontsize=12)
+    for s in ("top", "right"):
+        ax.spines[s].set_visible(False)
+    ax.tick_params(length=0)
+    ax.grid(axis="x", color="#e5e7eb", lw=0.8, zorder=0)
+    fig.tight_layout()
+    out_path = Path(out_path)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out_path, bbox_inches="tight")
+    return out_path
+
+
 def render_markdown(summary: dict, exs: dict) -> str:
     af = summary.get("african", {})
     en = summary.get("english", {})
@@ -241,6 +294,8 @@ def render_markdown(summary: dict, exs: dict) -> str:
                 f"| {lang.capitalize()} | {100*g['recovered_rate']:.0f}% "
                 f"({g['recovered']}/{g['n']}) | {100*ci['lo']:.0f}–"
                 f"{100*ci['hi']:.0f}% |")
+        lines += ["", "![Recovery rate by language, with 95% Wilson CIs]"
+                  "(recovery_by_language.png)"]
     lines += [
         "",
         "![How the recognizer renders each name](error_taxonomy.png)",
@@ -269,10 +324,12 @@ def main():
     summary = summarise(rows, lex)
     exs = examples(rows, lex)
     fig = render_figure(summary, Path(args.out).with_suffix(".png"))
+    lang_fig = render_language_figure(
+        summary, Path(args.out).with_name("recovery_by_language.png"))
     text = render_markdown(summary, exs)
     Path(args.out).write_text(text, encoding="utf-8")
     print(text)
-    print(f"Written to {args.out} and {fig}")
+    print(f"Written to {args.out}, {fig} and {lang_fig}")
 
 
 if __name__ == "__main__":

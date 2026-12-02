@@ -21,6 +21,8 @@ Recovery broken down per language — the gap is a property of the African names
 | Yoruba | 25% (5/20) | 11–47% |
 | Igbo | 25% (5/20) | 11–47% |
 
+![Recovery rate by language, with 95% Wilson CIs](recovery_by_language.png)
+
 ![How the recognizer renders each name](error_taxonomy.png)
 
 Examples (African names):
