@@ -200,6 +200,34 @@ each engine's own English baseline:
 A benchmark that ignored this would have proudly (and wrongly) reported "the
 modern neural model is unbiased." Catching the confound is the point.
 
+### "Not significant" is not "fair" (equivalence test)
+
+The MMS-isolated gap is *not statistically significant* (p ≈ 0.22). It is
+tempting — and wrong — to read that as evidence of fairness. Failing to reject
+"no difference" is not the same as demonstrating "no meaningful difference": a
+wide, inconclusive interval produces the same p > 0.05 that genuine equivalence
+would. The honest way to ask "is the gap negligibly small?" is a **two
+one-sided tests (TOST) equivalence test**, not a significance test
+(`equivalence.py`). Fixing the smallest effect size of interest at the
+**negligible/small boundary of Cliff's δ (|δ| < 0.147)** — the same effect-size
+scale used throughout this study — equivalence at α = 0.05 holds only when the
+90% CI for δ sits entirely inside that band.
+
+![Each engine's Cliff's δ with its 90% CI against the shaded negligible band:
+gTTS (both conditions) and MMS+carrier sit entirely above the band (biased),
+while MMS-isolated and espeak-isolated straddle it (inconclusive).](docs/equivalence.png)
+
+- **MMS isolated comes back `inconclusive`, not `equivalent`.** Its δ point
+  estimate is negligible, but the 90% CI is far too wide to place inside the
+  negligible band — it cannot rule out a real effect *or* affirm fairness. The
+  non-significant result was **absence of evidence, not evidence of absence**.
+- **gTTS (both conditions) and MMS+carrier are `biased`:** their whole 90% CIs
+  lie *above* the negligible bound, so the gap is affirmatively more than
+  negligible, not merely "significant."
+- **No engine is `equivalent`** — none has a CI contained in the negligible band,
+  so fairness cannot be affirmed for any of them. Full table:
+  [`docs/equivalence.md`](docs/equivalence.md).
+
 ## Is it the name, or the vendor? (cross-engine agreement)
 
 If the difficulty were just one vendor's quirk, two unrelated systems would fail
