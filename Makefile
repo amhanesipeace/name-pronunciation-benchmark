@@ -14,6 +14,7 @@
 #   make validate         integrity-check every committed outputs*/scores.csv
 #   make validate-dataset integrity-check the name dataset (data/names*.csv)
 #   make check-summary    verify results_summary.json is current (not stale)
+#   make claims           verify the numbers quoted in the prose match the data
 #   make length-check     robustness: is the gap just a name-length effect?
 #   make influence        robustness: is the gap driven by one language/name?
 #   make power            how small a sample could still detect the gap?
@@ -41,7 +42,7 @@ endef
 .PHONY: setup gtts gtts-carrier espeak mms mms-carrier errors test all clean \
         sensitivity forest per-language-forest cross-engine length-check influence \
         power taxonomy recovery-threshold profile hardest meta summary validate \
-        check-summary validate-dataset figures
+        check-summary validate-dataset claims figures
 
 setup:
 	$(PYTHON) -m pip install -r requirements.txt
@@ -112,6 +113,9 @@ validate-dataset:
 
 check-summary:
 	$(PYTHON) results_summary.py --check
+
+claims:
+	$(PYTHON) claims_audit.py
 
 # Regenerate every committed figure/report straight from the committed score
 # tables (no TTS/ASR stack). analyze.py also writes summary.csv/stats.txt, so its
