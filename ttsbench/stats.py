@@ -14,9 +14,11 @@ from __future__ import annotations
 import math
 import random
 from collections import defaultdict
-from statistics import mean, median, stdev
+from statistics import NormalDist, mean, median, stdev
 
 from scipy.stats import mannwhitneyu
+
+_NORMAL = NormalDist()
 
 
 def cers_by_language(rows: list[dict]) -> dict[str, list[float]]:
@@ -156,22 +158,93 @@ def _percentile(sorted_vals: list[float], q: float) -> float:
     return sorted_vals[lo] * (1 - frac) + sorted_vals[hi] * frac
 
 
+def _bca_endpoints(fn, pools: list[list[float]], point: float,
+                   boot_sorted: list[float], alpha: float) -> tuple[float, float] | None:
+    """Bias-corrected and accelerated (BCa) percentile endpoints.
+
+    Returns the ``(alpha, 1-alpha)`` BCa-adjusted quantile *positions* applied to
+    the sorted bootstrap replicates, or ``None`` when the correction is not
+    estimable (a degenerate replicate distribution), so the caller can fall back
+    to the plain percentile interval.
+
+    Two corrections are applied to the percentile method (Efron & Tibshirani,
+    *An Introduction to the Bootstrap*, 1993, ch. 14):
+
+      - **bias correction** ``z0`` from the fraction of replicates below the
+        observed estimate — it repositions the interval when the bootstrap
+        distribution is not centred on the estimate;
+      - **acceleration** ``a`` from the jackknife skewness of the estimator —
+        it lets the interval width vary with the estimate, which matters for a
+        bounded, skewed statistic like Cliff's delta or a CER gap.
+    """
+    B = len(boot_sorted)
+    if B < 2:
+        return None
+    below = sum(1 for v in boot_sorted if v < point) + \
+        0.5 * sum(1 for v in boot_sorted if v == point)
+    prop = below / B
+    if prop <= 0.0 or prop >= 1.0:
+        return None                      # z0 would be +/-inf
+    z0 = _NORMAL.inv_cdf(prop)
+
+    # Jackknife over every observation (leave-one-out within its own sample).
+    jack = []
+    for s_idx, pool in enumerate(pools):
+        if len(pool) < 2:
+            continue
+        for i in range(len(pool)):
+            reduced = pool[:i] + pool[i + 1:]
+            args = [reduced if j == s_idx else pools[j] for j in range(len(pools))]
+            jack.append(fn(*args))
+    if len(jack) < 2:
+        return None
+    jbar = mean(jack)
+    diff = [jbar - t for t in jack]
+    denom = 6.0 * (sum(d * d for d in diff) ** 1.5)
+    a = (sum(d ** 3 for d in diff) / denom) if denom != 0 else 0.0
+
+    def adjust(z_a: float) -> float:
+        d = 1 - a * (z0 + z_a)
+        if d == 0:
+            return _NORMAL.cdf(z0)
+        return _NORMAL.cdf(z0 + (z0 + z_a) / d)
+
+    lo_q = adjust(_NORMAL.inv_cdf(alpha))
+    hi_q = adjust(_NORMAL.inv_cdf(1 - alpha))
+    if not (math.isfinite(lo_q) and math.isfinite(hi_q)):
+        return None
+    return _percentile(boot_sorted, lo_q), _percentile(boot_sorted, hi_q)
+
+
 def bootstrap_ci(fn, samples: tuple[list[float], ...], *, n_boot: int = 2000,
-                 confidence: float = 0.95, seed: int = 0) -> dict:
-    """Percentile bootstrap confidence interval for an arbitrary statistic.
+                 confidence: float = 0.95, seed: int = 0,
+                 method: str = "percentile") -> dict:
+    """Bootstrap confidence interval for an arbitrary statistic.
 
     Resamples each input sample independently with replacement ``n_boot`` times,
-    recomputes ``fn(*resamples)`` each time, and reports the ``confidence``
-    central interval of that distribution. The RNG is seeded, so the interval is
-    reproducible. ``point`` is the statistic on the observed data, and ``se`` is
-    the bootstrap standard error (the standard deviation of the replicates),
-    which downstream meta-analysis uses to weight the estimate.
+    recomputes ``fn(*resamples)`` each time, and reports a ``confidence`` interval
+    of that distribution. The RNG is seeded, so the interval is reproducible.
+    ``point`` is the statistic on the observed data, and ``se`` is the bootstrap
+    standard error (the standard deviation of the replicates), which downstream
+    meta-analysis uses to weight the estimate.
+
+    ``method`` selects the interval:
+
+      - ``"percentile"`` (default) — the raw central quantiles of the replicates.
+      - ``"bca"`` — bias-corrected and accelerated (see :func:`_bca_endpoints`),
+        which corrects the percentile interval for median bias and for skew in
+        the estimator. It is the more accurate interval for the bounded, skewed
+        statistics reported here, and falls back to the percentile interval when
+        the correction is not estimable (e.g. a degenerate resample).
+
+    ``se`` and the replicate distribution do not depend on ``method``, so a
+    meta-analysis weighting by ``se`` is unaffected by the choice.
     """
     pools = [list(s) for s in samples]
     point = fn(*pools)
     if any(len(p) == 0 for p in pools):
         return {"point": point, "lo": point, "hi": point, "se": 0.0,
-                "confidence": confidence, "n_boot": 0}
+                "confidence": confidence, "n_boot": 0, "method": method}
 
     rng = random.Random(seed)
     stats = []
@@ -181,13 +254,26 @@ def bootstrap_ci(fn, samples: tuple[list[float], ...], *, n_boot: int = 2000,
     se = stdev(stats) if len(stats) >= 2 else 0.0
     stats.sort()
     alpha = (1 - confidence) / 2
+
+    used = method
+    if method == "bca":
+        endpoints = _bca_endpoints(fn, pools, point, stats, alpha)
+        if endpoints is None:
+            lo, hi = _percentile(stats, alpha), _percentile(stats, 1 - alpha)
+            used = "percentile"         # degenerate: fell back
+        else:
+            lo, hi = endpoints
+    else:
+        lo, hi = _percentile(stats, alpha), _percentile(stats, 1 - alpha)
+
     return {
         "point": point,
-        "lo": _percentile(stats, alpha),
-        "hi": _percentile(stats, 1 - alpha),
+        "lo": lo,
+        "hi": hi,
         "se": se,
         "confidence": confidence,
         "n_boot": n_boot,
+        "method": used,
     }
 
 

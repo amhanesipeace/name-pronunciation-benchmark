@@ -342,6 +342,11 @@ proper (and ethically correct) next step.
   analysis shows even 5 names/group detects the gap with ≥90% power (≈100% by 8),
   so the study isn't under-powered — whether 20 names represent a language's full
   name space is the real open question — see [docs/power_analysis.md](docs/power_analysis.md).
+- CIs are a seeded **percentile** bootstrap. *Checked:* re-deriving every
+  headline interval as a **bias-corrected and accelerated (BCa)** bootstrap from
+  the same replicates moves no bound by more than ~0.03 and never across its
+  no-effect line, so which gaps are significant does not depend on the bootstrap
+  method — see [docs/bootstrap_methods.md](docs/bootstrap_methods.md).
 - Names are a general-knowledge list, **not** native-speaker validated (see
   README ethics). Spellings/diacritics need review.
 - One English voice per engine; commercial systems (Polly, Azure, Google Cloud,

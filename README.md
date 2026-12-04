@@ -53,6 +53,7 @@ name-pronunciation-benchmark/
   validate_dataset.py   integrity-check the name dataset (data/names*.csv)
   claims_audit.py       verify the numbers quoted in the prose match the scores
   equivalence.py        TOST: is a non-significant gap actually evidence of fairness?
+  bootstrap_methods.py  robustness: are the reported CIs an artefact of the method? (BCa)
   length_confound.py    robustness check: is the gap just a name-length effect?
   orthography_confound.py robustness check: is the gap just exotic spelling?
   influence.py          robustness check: is the gap driven by one language/name?

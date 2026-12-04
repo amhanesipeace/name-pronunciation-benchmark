@@ -21,6 +21,7 @@
 #   make taxonomy         how names fail: recovered / English-sub / garbled
 #   make recovery-threshold  robustness: does the recovery gap survive the CER cutoff?
 #   make equivalence      TOST: is a non-significant gap actually evidence of fairness?
+#   make bootstrap-methods are the reported CIs robust to the bootstrap method (BCa)?
 #   make errors           qualitative error tables from the gTTS run
 #   make figures          regenerate EVERY committed figure/report from the
 #                         committed scores (no TTS/ASR stack; skips sensitivity)
@@ -42,8 +43,8 @@ endef
 
 .PHONY: setup gtts gtts-carrier espeak mms mms-carrier errors test all clean \
         sensitivity forest per-language-forest cross-engine length-check influence \
-        power taxonomy recovery-threshold equivalence profile hardest meta summary \
-        validate check-summary validate-dataset claims figures
+        power taxonomy recovery-threshold equivalence bootstrap-methods profile \
+        hardest meta summary validate check-summary validate-dataset claims figures
 
 setup:
 	$(PYTHON) -m pip install -r requirements.txt
@@ -97,6 +98,9 @@ recovery-threshold:
 equivalence:
 	$(PYTHON) equivalence.py
 
+bootstrap-methods:
+	$(PYTHON) bootstrap_methods.py
+
 profile:
 	$(PYTHON) error_profile.py --run outputs
 
@@ -132,6 +136,7 @@ figures:
 	$(PYTHON) error_taxonomy.py --run outputs
 	$(PYTHON) recovery_threshold.py --run outputs
 	$(PYTHON) equivalence.py
+	$(PYTHON) bootstrap_methods.py
 	$(PYTHON) length_confound.py --run outputs
 	$(PYTHON) orthography_confound.py --run outputs
 	$(PYTHON) influence.py --run outputs
