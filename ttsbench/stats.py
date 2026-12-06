@@ -158,6 +158,11 @@ def _percentile(sorted_vals: list[float], q: float) -> float:
     return sorted_vals[lo] * (1 - frac) + sorted_vals[hi] * frac
 
 
+def sample_quantile(values: list[float], q: float) -> float:
+    """The ``q``-quantile (``q`` in [0, 1]) of a sample, linearly interpolated."""
+    return _percentile(sorted(values), q)
+
+
 def _bca_endpoints(fn, pools: list[list[float]], point: float,
                    boot_sorted: list[float], alpha: float) -> tuple[float, float] | None:
     """Bias-corrected and accelerated (BCa) percentile endpoints.

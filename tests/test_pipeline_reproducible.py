@@ -158,6 +158,23 @@ def test_bayesian_gap_posterior_on_committed_scores():
     assert post["prob_superiority"]["p_beyond_null"] == 1.0
 
 
+def test_quantile_gap_runs_on_committed_scores(tmp_path):
+    from quantile_gap import _split, quantile_gaps, render_figure
+    import csv
+    rows = list(csv.DictReader(open("outputs/scores.csv", encoding="utf-8")))
+    afr, eng = _split(rows)
+    assert len(afr) == 60 and len(eng) == 20
+    data = quantile_gaps(afr, eng, n_boot=500, seed=0)
+    # The gap is ~0 at the low quantiles (easy African names are fine) but is
+    # clearly positive and significant by the median and above.
+    q10 = next(r for r in data if r["quantile"] == 0.10)
+    q90 = next(r for r in data if r["quantile"] == 0.90)
+    assert q10["gap_lo"] <= 0.0                 # low end not distinguishable
+    assert q90["gap"] > q10["gap"]              # widens through the distribution
+    assert q90["gap_lo"] > 0.0                  # upper end significant
+    assert render_figure(data, tmp_path / "q.png").exists()
+
+
 def test_hardest_names_runs_on_committed_engine_runs():
     import hardest_names as hn
     for d in hn.DEFAULT_RUNS.values():

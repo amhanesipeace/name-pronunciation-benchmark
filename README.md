@@ -55,6 +55,7 @@ name-pronunciation-benchmark/
   equivalence.py        TOST: is a non-significant gap actually evidence of fairness?
   bootstrap_methods.py  robustness: are the reported CIs an artefact of the method? (BCa)
   bayesian_gap.py       Bayesian-bootstrap posterior for the gap: P(gap>0), P(PS>0.5)
+  quantile_gap.py       quantile treatment effect: where in the distribution the gap sits
   length_confound.py    robustness check: is the gap just a name-length effect?
   orthography_confound.py robustness check: is the gap just exotic spelling?
   influence.py          robustness check: is the gap driven by one language/name?

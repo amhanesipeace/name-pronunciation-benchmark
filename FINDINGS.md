@@ -91,6 +91,24 @@ Holm-Bonferroni correction. The bias is broad, not one outlier language
 ![Per-language gap vs English (gTTS, isolated): Yoruba, Igbo and Hausa each with
 Cliff's δ and a 95% bootstrap CI clear of zero.](docs/per_language_forest.png)
 
+**Where in the distribution the gap lives.** The mean and median summarise the
+centre; they do not say whether the disparity is a uniform shift or a tail of a
+few hard names. The **quantile treatment effect** (`quantile_gap.py`) answers
+that by computing the gap at each quantile with a bootstrap CI:
+
+![African − English CER gap at each quantile (gTTS, isolated): ≈ 0 at the low
+quantiles, widening through the upper half to +0.75 at the 90th
+percentile.](docs/quantile_gap.png)
+
+- At the low quantiles the gap is **≈ 0** — the *easiest* African names are
+  pronounced about as well as English ones (so this is **not** a uniform shift,
+  and the honest claim is not "every African name is worse").
+- The gap's CI first excludes zero at the **median** and widens steeply above it:
+  **+0.33** at the 50th percentile, **+0.75** at the 90th. The disparity is
+  concentrated in the **upper half** of the African distribution — most of it, not
+  a thin tail, consistent with only ~28% of African names being recovered (full
+  table: [`docs/quantile_gap.md`](docs/quantile_gap.md)).
+
 ## What it actually sounds like (gTTS, isolated)
 
 The numbers show *that* there's bias; these show *what it sounds like*. English
