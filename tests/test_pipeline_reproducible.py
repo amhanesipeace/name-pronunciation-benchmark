@@ -142,6 +142,22 @@ def test_permutation_test_confirms_gap_on_committed_scores():
     assert english_vs_african(rows)["p"] < 1e-6      # and so does MWU
 
 
+def test_bayesian_gap_posterior_on_committed_scores():
+    import csv
+    from ttsbench.stats import bayesian_gap_posterior, cers_by_language
+    rows = list(csv.DictReader(open("outputs/scores.csv", encoding="utf-8")))
+    by = cers_by_language(rows)
+    afr = [c for lang, cers in by.items() if lang != "english" for c in cers]
+    post = bayesian_gap_posterior(afr, by["english"], n_draws=2000, seed=0)
+    g = post["mean_gap"]
+    # The Bayesian leg agrees with the frequentist one: the whole posterior sits
+    # on a positive gap, with a credible interval near the documented +0.36.
+    assert g["p_beyond_null"] == 1.0
+    assert g["point"] == pytest.approx(0.363, abs=0.01)
+    assert g["lo"] > 0.0
+    assert post["prob_superiority"]["p_beyond_null"] == 1.0
+
+
 def test_hardest_names_runs_on_committed_engine_runs():
     import hardest_names as hn
     for d in hn.DEFAULT_RUNS.values():

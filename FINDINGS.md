@@ -228,6 +228,25 @@ while MMS-isolated and espeak-isolated straddle it (inconclusive).](docs/equival
   so fairness cannot be affirmed for any of them. Full table:
   [`docs/equivalence.md`](docs/equivalence.md).
 
+### A Bayesian check on the headline gap
+
+Every test above is frequentist. A reviewer can fairly ask what the *posterior*
+says — not "is the gap significant?" but "given these data, how probable is it
+that African names score worse?" The **Bayesian bootstrap** (Rubin, 1981,
+`bayesian_gap.py`) answers that directly: it reweights the observed gTTS CERs
+with a flat Dirichlet posterior instead of resampling them, producing a posterior
+distribution for each effect.
+
+- The posterior puts **essentially all** of its mass on a positive mean gap:
+  P(gap > 0) ≈ **1.00**, with a 95% credible interval of **[+0.29, +0.45]**.
+- The probability of superiority has posterior mean **0.91** and P(PS > 0.5) ≈
+  **1.00**.
+
+With a flat prior the credible interval closely tracks the percentile bootstrap
+CI — the reassuring outcome. The point is not that the Bayesian analysis finds
+anything new, but that a second inferential paradigm reaches the same conclusion
+by a different route (full write-up: [`docs/bayesian_gap.md`](docs/bayesian_gap.md)).
+
 ## Is it the name, or the vendor? (cross-engine agreement)
 
 If the difficulty were just one vendor's quirk, two unrelated systems would fail

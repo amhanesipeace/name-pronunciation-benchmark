@@ -367,6 +367,112 @@ def english_vs_african_permutation(rows: list[dict], **kw) -> dict | None:
     return permutation_test(afr, eng, **kw)
 
 
+def _dirichlet_weights(rng: random.Random, n: int) -> list[float]:
+    """A draw from a flat Dirichlet(1, ..., 1) over ``n`` points.
+
+    Gamma(1, 1) deviates are exponentials; normalising a vector of them gives a
+    uniform point on the simplex, which is exactly the Bayesian-bootstrap weight
+    vector. Falls back to equal weights in the (astronomically unlikely) event
+    that every draw underflows to zero.
+    """
+    g = [rng.gammavariate(1.0, 1.0) for _ in range(n)]
+    s = sum(g)
+    if s <= 0:
+        return [1.0 / n] * n
+    return [x / s for x in g]
+
+
+def bayesian_bootstrap(stat, pools: tuple[list[float], ...], *,
+                       n_draws: int = 2000, seed: int = 0) -> list[float]:
+    """Posterior draws of ``stat(pools, weights)`` under the Bayesian bootstrap.
+
+    The Bayesian bootstrap (Rubin, 1981) is the Bayesian counterpart of the
+    ordinary resampling bootstrap: instead of resampling observations with
+    replacement, it reweights the observed values with weights drawn from a flat
+    Dirichlet posterior. Each draw hands ``stat`` the samples unchanged plus a
+    parallel list of weight vectors (one per sample, each summing to 1); the
+    returned list is a sample from the posterior of the statistic.
+
+    Seeded, so the posterior is reproducible.
+    """
+    plist = [list(p) for p in pools]
+    rng = random.Random(seed)
+    draws = []
+    for _ in range(n_draws):
+        weights = [_dirichlet_weights(rng, len(p)) for p in plist]
+        draws.append(stat(plist, weights))
+    return draws
+
+
+def _posterior_summary(draws: list[float], point: float, null: float, *,
+                       confidence: float = 0.95) -> dict:
+    """Credible interval and the posterior mass on the effect's useful side."""
+    if not draws:
+        return {"point": point, "post_mean": point, "lo": point, "hi": point,
+                "p_beyond_null": 0.0, "null": null, "n_draws": 0}
+    ordered = sorted(draws)
+    alpha = (1 - confidence) / 2
+    above = sum(1 for d in draws if d > null)
+    return {
+        "point": point,
+        "post_mean": mean(draws),
+        "lo": _percentile(ordered, alpha),
+        "hi": _percentile(ordered, 1 - alpha),
+        "confidence": confidence,
+        "p_beyond_null": above / len(draws),
+        "null": null,
+        "n_draws": len(draws),
+    }
+
+
+def bayesian_gap_posterior(african: list[float], english: list[float], *,
+                           n_draws: int = 2000, confidence: float = 0.95,
+                           seed: int = 0) -> dict | None:
+    """Bayesian-bootstrap posteriors for the African−English gap.
+
+    A Bayesian complement to the frequentist leg (Mann-Whitney U, the percentile/
+    BCa bootstrap CIs and the permutation test). With a flat prior the credible
+    interval closely tracks the percentile bootstrap, but the posterior answers a
+    question the frequentist interval cannot state directly: *how much of the
+    posterior mass lies on the "African names score worse" side?* Two effects:
+
+      - **mean gap** — posterior ``P(gap > 0)``;
+      - **probability of superiority** — posterior ``P(PS > 0.5)``.
+
+    Returns ``None`` when either group is empty.
+    """
+    if not african or not english:
+        return None
+
+    def mean_gap(pools, weights):
+        a = sum(v * w for v, w in zip(pools[0], weights[0]))
+        e = sum(v * w for v, w in zip(pools[1], weights[1]))
+        return a - e
+
+    def ps(pools, weights):
+        a_vals, e_vals = pools
+        a_w, e_w = weights
+        s = 0.0
+        for x, wx in zip(a_vals, a_w):
+            for y, wy in zip(e_vals, e_w):
+                if x > y:
+                    s += wx * wy
+                elif x == y:
+                    s += 0.5 * wx * wy
+        return min(1.0, max(0.0, s))     # a probability; guard FP drift past [0,1]
+
+    pools = (african, english)
+    gap_draws = bayesian_bootstrap(mean_gap, pools, n_draws=n_draws, seed=seed)
+    ps_draws = bayesian_bootstrap(ps, pools, n_draws=n_draws, seed=seed + 1)
+    return {
+        "mean_gap": _posterior_summary(
+            gap_draws, mean(african) - mean(english), 0.0, confidence=confidence),
+        "prob_superiority": _posterior_summary(
+            ps_draws, probability_of_superiority(african, english), 0.5,
+            confidence=confidence),
+    }
+
+
 def per_language_vs_english(rows: list[dict], *, ci: bool = True,
                             **boot_kw) -> list[dict]:
     """Each African language vs English, with Holm-Bonferroni corrected p.
