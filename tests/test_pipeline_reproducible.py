@@ -175,6 +175,24 @@ def test_quantile_gap_runs_on_committed_scores(tmp_path):
     assert render_figure(data, tmp_path / "q.png").exists()
 
 
+def test_roc_origin_runs_on_committed_scores(tmp_path):
+    import csv
+    from roc_origin import _split, analyse, render_figure
+    from ttsbench.stats import english_vs_african
+    rows = list(csv.DictReader(open("outputs/scores.csv", encoding="utf-8")))
+    afr, eng = _split(rows)
+    res = analyse(afr, eng)
+    # AUC is the probability of superiority in classifier form: it must match the
+    # value the significance pipeline reports, to the float.
+    assert res["auc"] == pytest.approx(english_vs_african(rows)["prob_superiority"])
+    assert res["auc"] == pytest.approx(0.9121, abs=1e-3)
+    # A principled cutoff near the taxonomy's assumed 0.15, with no English false
+    # positives on this clean-baseline run.
+    assert 0.0 < res["youden"]["threshold"] <= 0.2
+    assert res["youden"]["fpr"] == 0.0
+    assert render_figure(res, tmp_path / "roc.png").exists()
+
+
 def test_hardest_names_runs_on_committed_engine_runs():
     import hardest_names as hn
     for d in hn.DEFAULT_RUNS.values():

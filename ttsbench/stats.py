@@ -127,6 +127,62 @@ def probability_of_superiority(a: list[float], b: list[float]) -> float:
     return (gt + 0.5 * eq) / n if n else 0.5
 
 
+def roc_curve(positive: list[float], negative: list[float]) -> list[dict]:
+    """ROC points for using a score to separate two groups.
+
+    Treats the score (here the CER) as a classifier of origin: a name is called
+    "African" when its CER is at or above a threshold. ``positive`` carries the
+    scores expected to be higher under the alternative (African CERs), ``negative``
+    the lower ones (English). The threshold sweeps every observed value from high
+    to low; each point is ``{fpr, tpr, threshold}``. The leading point is the
+    everything-negative corner ``(0, 0)`` at an infinite threshold.
+
+    Ties are handled by stepping true- and false-positive rates together at a
+    shared threshold, so the trapezoidal area under these points equals the
+    probability of superiority exactly (see :func:`roc_auc`).
+    """
+    n_pos, n_neg = len(positive), len(negative)
+    pts = [{"fpr": 0.0, "tpr": 0.0, "threshold": math.inf}]
+    tp = fp = 0
+    for v in sorted(set(positive) | set(negative), reverse=True):
+        tp += sum(1 for x in positive if x == v)
+        fp += sum(1 for x in negative if x == v)
+        pts.append({"fpr": fp / n_neg if n_neg else 0.0,
+                    "tpr": tp / n_pos if n_pos else 0.0, "threshold": v})
+    return pts
+
+
+def roc_auc(positive: list[float], negative: list[float]) -> float:
+    """Area under the ROC curve (trapezoidal).
+
+    By construction this equals :func:`probability_of_superiority` — the AUC of a
+    score separating two groups *is* the common-language effect size (ties at
+    0.5). It is reported not as a new number but as the familiar classifier-view
+    of a quantity the study already uses, and the identity is a cross-check that
+    the two code paths agree.
+    """
+    pts = roc_curve(positive, negative)
+    return sum((b["fpr"] - a["fpr"]) * (a["tpr"] + b["tpr"]) / 2
+               for a, b in zip(pts, pts[1:]))
+
+
+def youden_threshold(positive: list[float], negative: list[float]) -> dict:
+    """The score threshold that maximises Youden's J = TPR − FPR.
+
+    The operating point that best separates the two groups — here a principled,
+    data-driven CER cutoff for "this was mispronounced", in contrast to the
+    arbitrary 0.15 the taxonomy uses (which ``recovery_threshold.py`` sweeps).
+    Returns ``{threshold, tpr, fpr, youden_j}``; a degenerate interval gives a
+    zero-J point at the no-skill corner.
+    """
+    real = [p for p in roc_curve(positive, negative) if math.isfinite(p["threshold"])]
+    if not real:
+        return {"threshold": 0.0, "tpr": 0.0, "fpr": 0.0, "youden_j": 0.0}
+    best = max(real, key=lambda p: p["tpr"] - p["fpr"])
+    return {"threshold": best["threshold"], "tpr": best["tpr"],
+            "fpr": best["fpr"], "youden_j": best["tpr"] - best["fpr"]}
+
+
 def english_vs_african(rows: list[dict]) -> dict | None:
     """Pool all non-English names and test African CER > English CER."""
     by = cers_by_language(rows)

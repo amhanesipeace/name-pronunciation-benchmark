@@ -109,6 +109,26 @@ percentile.](docs/quantile_gap.png)
   a thin tail, consistent with only ~28% of African names being recovered (full
   table: [`docs/quantile_gap.md`](docs/quantile_gap.md)).
 
+**CER as an origin classifier.** The same gap can be read as a classification
+problem: how well does CER alone tell an African name from an English one?
+`roc_origin.py` plots the ROC curve and reports the area under it.
+
+![ROC curve for CER as an origin classifier on the gTTS run: it hugs the
+top-left corner, AUC 0.91, with a Youden-optimal cutoff at CER ≥
+0.125.](docs/roc_origin.png)
+
+- **AUC = 0.91** — but this is *not* a new number. The area under the ROC curve
+  equals the probability of superiority already reported (0.9121); the AUC of a
+  score separating two groups *is* the common-language effect size. It is shown
+  here only because the classifier view is familiar, and the two code paths
+  agreeing to the digit is a built-in consistency check.
+- The **Youden-optimal cutoff is CER ≥ 0.125** — a *derived* threshold for "this
+  was mispronounced" that catches 82% of African names with **zero** English
+  false positives, landing right next to the 0.15 the taxonomy assumes. That the
+  principled and the assumed cutoffs nearly coincide is reassurance that the 0.15
+  line was not doing hidden work (full write-up:
+  [`docs/roc_origin.md`](docs/roc_origin.md)).
+
 ## What it actually sounds like (gTTS, isolated)
 
 The numbers show *that* there's bias; these show *what it sounds like*. English

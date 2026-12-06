@@ -24,6 +24,7 @@
 #   make bootstrap-methods are the reported CIs robust to the bootstrap method (BCa)?
 #   make bayesian         Bayesian-bootstrap posterior for the gap (P(gap>0))
 #   make quantile         quantile treatment effect: where in the distribution the gap sits
+#   make roc              ROC/AUC of CER as an origin classifier + Youden cutoff
 #   make errors           qualitative error tables from the gTTS run
 #   make figures          regenerate EVERY committed figure/report from the
 #                         committed scores (no TTS/ASR stack; skips sensitivity)
@@ -46,7 +47,7 @@ endef
 .PHONY: setup gtts gtts-carrier espeak mms mms-carrier errors test all clean \
         sensitivity forest per-language-forest cross-engine length-check influence \
         power taxonomy recovery-threshold equivalence bootstrap-methods bayesian \
-        quantile profile hardest meta summary validate check-summary \
+        quantile roc profile hardest meta summary validate check-summary \
         validate-dataset claims figures
 
 setup:
@@ -110,6 +111,9 @@ bayesian:
 quantile:
 	$(PYTHON) quantile_gap.py
 
+roc:
+	$(PYTHON) roc_origin.py
+
 profile:
 	$(PYTHON) error_profile.py --run outputs
 
@@ -148,6 +152,7 @@ figures:
 	$(PYTHON) bootstrap_methods.py
 	$(PYTHON) bayesian_gap.py
 	$(PYTHON) quantile_gap.py
+	$(PYTHON) roc_origin.py
 	$(PYTHON) length_confound.py --run outputs
 	$(PYTHON) orthography_confound.py --run outputs
 	$(PYTHON) influence.py --run outputs
