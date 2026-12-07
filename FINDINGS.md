@@ -91,6 +91,12 @@ Holm-Bonferroni correction. The bias is broad, not one outlier language
 ![Per-language gap vs English (gTTS, isolated): Yoruba, Igbo and Hausa each with
 Cliff's δ and a 95% bootstrap CI clear of zero.](docs/per_language_forest.png)
 
+And the three languages are statistically indistinguishable *from each other* — a
+Kruskal-Wallis test across them is non-significant (H = 0.18, p = 0.91) and every
+pairwise Cliff's δ is negligible (|δ| ≤ 0.08) — so collapsing them into one
+"African" group is justified rather than assumed (`language_homogeneity.py`,
+[docs/language_homogeneity.md](docs/language_homogeneity.md)).
+
 **Where in the distribution the gap lives.** The mean and median summarise the
 centre; they do not say whether the disparity is a uniform shift or a tail of a
 few hard names. The **quantile treatment effect** (`quantile_gap.py`) answers

@@ -28,6 +28,7 @@
 #   make ks               Kolmogorov-Smirnov test + ECDF plot of the two distributions
 #   make metric           robustness: does the gap survive a different string metric? (Jaro-Winkler)
 #   make precision        how many names/group would pin the effect size down? (CI width vs n)
+#   make homogeneity      Kruskal-Wallis: are the 3 African languages poolable?
 #   make errors           qualitative error tables from the gTTS run
 #   make figures          regenerate EVERY committed figure/report from the
 #                         committed scores (no TTS/ASR stack; skips sensitivity)
@@ -50,8 +51,8 @@ endef
 .PHONY: setup gtts gtts-carrier espeak mms mms-carrier errors test all clean \
         sensitivity forest per-language-forest cross-engine length-check influence \
         power taxonomy recovery-threshold equivalence bootstrap-methods bayesian \
-        quantile roc ks metric precision profile hardest meta summary validate \
-        check-summary validate-dataset claims figures
+        quantile roc ks metric precision homogeneity profile hardest meta summary \
+        validate check-summary validate-dataset claims figures
 
 setup:
 	$(PYTHON) -m pip install -r requirements.txt
@@ -126,6 +127,9 @@ metric:
 precision:
 	$(PYTHON) precision_analysis.py
 
+homogeneity:
+	$(PYTHON) language_homogeneity.py
+
 profile:
 	$(PYTHON) error_profile.py --run outputs
 
@@ -168,6 +172,7 @@ figures:
 	$(PYTHON) ecdf_ks.py
 	$(PYTHON) metric_robustness.py
 	$(PYTHON) precision_analysis.py
+	$(PYTHON) language_homogeneity.py
 	$(PYTHON) length_confound.py --run outputs
 	$(PYTHON) orthography_confound.py --run outputs
 	$(PYTHON) influence.py --run outputs

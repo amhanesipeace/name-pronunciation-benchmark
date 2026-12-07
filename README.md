@@ -64,6 +64,7 @@ name-pronunciation-benchmark/
   influence.py          robustness check: is the gap driven by one language/name?
   power_analysis.py     subsampling power: how small a sample still detects the gap?
   precision_analysis.py subsampling precision: how many names pin the effect size down?
+  language_homogeneity.py Kruskal-Wallis: are the 3 African languages poolable?
   error_taxonomy.py     how names fail: recovered / English-substitution / garble
   recovery_threshold.py robustness: does the recovery gap survive the CER cutoff?
   error_profile.py      decompose CER into substitutions / deletions / insertions

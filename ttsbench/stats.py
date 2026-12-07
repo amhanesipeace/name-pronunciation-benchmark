@@ -127,6 +127,25 @@ def probability_of_superiority(a: list[float], b: list[float]) -> float:
     return (gt + 0.5 * eq) / n if n else 0.5
 
 
+def kruskal_test(groups: dict[str, list[float]]) -> dict:
+    """Kruskal-Wallis H test across two or more groups.
+
+    The non-parametric one-way ANOVA: it asks whether several groups share the
+    same distribution, on ranks rather than means, so it fits the same skewed CER
+    data the rest of the study treats non-parametrically. Used to check whether
+    the three African languages differ from *each other* — a non-significant
+    result is the formal justification for pooling them into one "African" group.
+
+    Returns ``{H, p, df, k}``; groups with no observations are dropped, and fewer
+    than two usable groups yields a null (non-significant) result.
+    """
+    usable = {k: v for k, v in groups.items() if v}
+    if len(usable) < 2:
+        return {"H": 0.0, "p": 1.0, "df": max(0, len(usable) - 1), "k": len(usable)}
+    h, p = kruskal(*usable.values())
+    return {"H": float(h), "p": float(p), "df": len(usable) - 1, "k": len(usable)}
+
+
 def ecdf(values: list[float], x: float) -> float:
     """Empirical CDF: the fraction of ``values`` at or below ``x``."""
     n = len(values)

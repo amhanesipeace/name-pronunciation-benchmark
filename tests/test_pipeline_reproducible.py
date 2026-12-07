@@ -230,6 +230,18 @@ def test_precision_analysis_runs_on_committed_scores(tmp_path):
     assert render_figure(curve, out_path=tmp_path / "p.png").exists()
 
 
+def test_language_homogeneity_on_committed_scores():
+    import csv
+    from language_homogeneity import analyse
+    rows = list(csv.DictReader(open("outputs/scores.csv", encoding="utf-8")))
+    res = analyse(rows)
+    assert res["kruskal"]["k"] == 3
+    # The three African languages are statistically indistinguishable (pooling is
+    # justified) and every pairwise effect is negligible.
+    assert res["kruskal"]["p"] > 0.05
+    assert all(r["effect"] == "negligible" for r in res["pairwise"])
+
+
 def test_hardest_names_runs_on_committed_engine_runs():
     import hardest_names as hn
     for d in hn.DEFAULT_RUNS.values():
