@@ -409,6 +409,11 @@ proper (and ethically correct) next step.
   analysis shows even 5 names/group detects the gap with ≥90% power (≈100% by 8),
   so the study isn't under-powered — whether 20 names represent a language's full
   name space is the real open question — see [docs/power_analysis.md](docs/power_analysis.md).
+  *Precision* is the subtler cost: a companion curve shows the Cliff's-δ CI
+  half-width only reaches ±0.16 at 20 names/group and that very small samples look
+  deceptively precise because δ saturates at its +1 boundary — so a *tight*
+  estimate, not mere detection, is what a larger dataset should target (see
+  [docs/precision_analysis.md](docs/precision_analysis.md)).
 - **Not a metric artefact.** Every number uses Levenshtein CER; re-scoring the
   same committed transcriptions with an unrelated string metric, **Jaro-Winkler
   distance**, keeps the gap large and significant (Cliff's δ = +0.81, p ≈

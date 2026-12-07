@@ -220,6 +220,16 @@ def test_metric_robustness_runs_on_committed_scores():
     assert res["spearman_rho"] > 0.8
 
 
+def test_precision_analysis_runs_on_committed_scores(tmp_path):
+    from precision_analysis import load, precision_curve, render_figure
+    rows = load(Path("outputs"))
+    assert len(rows) == 80
+    curve = precision_curve(rows, ns=[5, 20], iters=40, n_boot=200, seed=0)
+    # Every point is a valid half-width of a Cliff's-delta CI (0..1 scale).
+    assert all(0.0 <= r["half_width"] <= 1.0 for r in curve)
+    assert render_figure(curve, out_path=tmp_path / "p.png").exists()
+
+
 def test_hardest_names_runs_on_committed_engine_runs():
     import hardest_names as hn
     for d in hn.DEFAULT_RUNS.values():

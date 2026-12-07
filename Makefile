@@ -27,6 +27,7 @@
 #   make roc              ROC/AUC of CER as an origin classifier + Youden cutoff
 #   make ks               Kolmogorov-Smirnov test + ECDF plot of the two distributions
 #   make metric           robustness: does the gap survive a different string metric? (Jaro-Winkler)
+#   make precision        how many names/group would pin the effect size down? (CI width vs n)
 #   make errors           qualitative error tables from the gTTS run
 #   make figures          regenerate EVERY committed figure/report from the
 #                         committed scores (no TTS/ASR stack; skips sensitivity)
@@ -49,7 +50,7 @@ endef
 .PHONY: setup gtts gtts-carrier espeak mms mms-carrier errors test all clean \
         sensitivity forest per-language-forest cross-engine length-check influence \
         power taxonomy recovery-threshold equivalence bootstrap-methods bayesian \
-        quantile roc ks metric profile hardest meta summary validate \
+        quantile roc ks metric precision profile hardest meta summary validate \
         check-summary validate-dataset claims figures
 
 setup:
@@ -122,6 +123,9 @@ ks:
 metric:
 	$(PYTHON) metric_robustness.py
 
+precision:
+	$(PYTHON) precision_analysis.py
+
 profile:
 	$(PYTHON) error_profile.py --run outputs
 
@@ -163,6 +167,7 @@ figures:
 	$(PYTHON) roc_origin.py
 	$(PYTHON) ecdf_ks.py
 	$(PYTHON) metric_robustness.py
+	$(PYTHON) precision_analysis.py
 	$(PYTHON) length_confound.py --run outputs
 	$(PYTHON) orthography_confound.py --run outputs
 	$(PYTHON) influence.py --run outputs
