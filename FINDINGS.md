@@ -129,6 +129,16 @@ top-left corner, AUC 0.91, with a Youden-optimal cutoff at CER ≥
   line was not doing hidden work (full write-up:
   [`docs/roc_origin.md`](docs/roc_origin.md)).
 
+**A distributional test to match.** Mann-Whitney asks about ranks; the two-sample
+**Kolmogorov-Smirnov** test (`ecdf_ks.py`) asks whether the two CER distributions
+differ at all — in location, spread or shape — through the largest gap between
+their empirical CDFs. It agrees by a different route: **D = 0.82, p ≈ 1×10⁻¹⁰**,
+with the gap widest at CER ≈ 0.11.
+
+![Empirical CDFs of English and African CER: the English curve jumps to ~1 almost
+immediately while the African curve climbs slowly, the maximum gap D = 0.82 marked
+at CER ≈ 0.11.](docs/ecdf_ks.png)
+
 ## What it actually sounds like (gTTS, isolated)
 
 The numbers show *that* there's bias; these show *what it sounds like*. English

@@ -16,7 +16,7 @@ import random
 from collections import defaultdict
 from statistics import NormalDist, mean, median, stdev
 
-from scipy.stats import mannwhitneyu
+from scipy.stats import kruskal, ks_2samp, mannwhitneyu
 
 _NORMAL = NormalDist()
 
@@ -125,6 +125,37 @@ def probability_of_superiority(a: list[float], b: list[float]) -> float:
                 eq += 1
     n = len(a) * len(b)
     return (gt + 0.5 * eq) / n if n else 0.5
+
+
+def ecdf(values: list[float], x: float) -> float:
+    """Empirical CDF: the fraction of ``values`` at or below ``x``."""
+    n = len(values)
+    return sum(1 for v in values if v <= x) / n if n else 0.0
+
+
+def ks_two_sample(a: list[float], b: list[float]) -> dict:
+    """Two-sample Kolmogorov-Smirnov test, with the point of maximum divergence.
+
+    The Mann-Whitney U test asks whether one group is *stochastically larger*;
+    the KS test asks the broader question of whether the two distributions differ
+    *in any way* — location, spread or shape — by taking the largest gap between
+    their empirical CDFs. The two tests have different nulls, so agreement is
+    extra evidence the distributions genuinely differ rather than an artefact of
+    one test's sensitivity.
+
+    Returns ``{D, p, location}`` where ``D`` is the supremum CDF gap, ``p`` its
+    two-sided significance (``scipy.stats.ks_2samp``), and ``location`` the value
+    at which that largest gap occurs.
+    """
+    if not a or not b:
+        return {"D": 0.0, "p": 1.0, "location": 0.0}
+    res = ks_2samp(a, b)
+    best_x, best_d = 0.0, -1.0
+    for x in sorted(set(a) | set(b)):
+        d = abs(ecdf(a, x) - ecdf(b, x))
+        if d > best_d:
+            best_d, best_x = d, x
+    return {"D": float(res.statistic), "p": float(res.pvalue), "location": best_x}
 
 
 def roc_curve(positive: list[float], negative: list[float]) -> list[dict]:

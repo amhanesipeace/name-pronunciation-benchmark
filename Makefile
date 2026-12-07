@@ -25,6 +25,7 @@
 #   make bayesian         Bayesian-bootstrap posterior for the gap (P(gap>0))
 #   make quantile         quantile treatment effect: where in the distribution the gap sits
 #   make roc              ROC/AUC of CER as an origin classifier + Youden cutoff
+#   make ks               Kolmogorov-Smirnov test + ECDF plot of the two distributions
 #   make errors           qualitative error tables from the gTTS run
 #   make figures          regenerate EVERY committed figure/report from the
 #                         committed scores (no TTS/ASR stack; skips sensitivity)
@@ -47,7 +48,7 @@ endef
 .PHONY: setup gtts gtts-carrier espeak mms mms-carrier errors test all clean \
         sensitivity forest per-language-forest cross-engine length-check influence \
         power taxonomy recovery-threshold equivalence bootstrap-methods bayesian \
-        quantile roc profile hardest meta summary validate check-summary \
+        quantile roc ks profile hardest meta summary validate check-summary \
         validate-dataset claims figures
 
 setup:
@@ -114,6 +115,9 @@ quantile:
 roc:
 	$(PYTHON) roc_origin.py
 
+ks:
+	$(PYTHON) ecdf_ks.py
+
 profile:
 	$(PYTHON) error_profile.py --run outputs
 
@@ -153,6 +157,7 @@ figures:
 	$(PYTHON) bayesian_gap.py
 	$(PYTHON) quantile_gap.py
 	$(PYTHON) roc_origin.py
+	$(PYTHON) ecdf_ks.py
 	$(PYTHON) length_confound.py --run outputs
 	$(PYTHON) orthography_confound.py --run outputs
 	$(PYTHON) influence.py --run outputs

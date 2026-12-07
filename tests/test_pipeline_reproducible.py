@@ -193,6 +193,19 @@ def test_roc_origin_runs_on_committed_scores(tmp_path):
     assert render_figure(res, tmp_path / "roc.png").exists()
 
 
+def test_ecdf_ks_runs_on_committed_scores(tmp_path):
+    import csv
+    from ecdf_ks import _split, render_figure
+    from ttsbench.stats import ks_two_sample
+    rows = list(csv.DictReader(open("outputs/scores.csv", encoding="utf-8")))
+    afr, eng = _split(rows)
+    ks = ks_two_sample(afr, eng)
+    # A different test from Mann-Whitney, same verdict: the distributions differ.
+    assert ks["D"] > 0.5 and ks["p"] < 1e-6
+    assert 0.0 < ks["location"] < 0.3        # they split near CER 0.1
+    assert render_figure(afr, eng, ks, tmp_path / "ecdf.png").exists()
+
+
 def test_hardest_names_runs_on_committed_engine_runs():
     import hardest_names as hn
     for d in hn.DEFAULT_RUNS.values():
