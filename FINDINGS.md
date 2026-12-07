@@ -409,6 +409,12 @@ proper (and ethically correct) next step.
   analysis shows even 5 names/group detects the gap with ≥90% power (≈100% by 8),
   so the study isn't under-powered — whether 20 names represent a language's full
   name space is the real open question — see [docs/power_analysis.md](docs/power_analysis.md).
+- **Not a metric artefact.** Every number uses Levenshtein CER; re-scoring the
+  same committed transcriptions with an unrelated string metric, **Jaro-Winkler
+  distance**, keeps the gap large and significant (Cliff's δ = +0.81, p ≈
+  1.5×10⁻⁸) and the two metrics rank the names almost identically (Spearman ρ =
+  0.97) — see [docs/metric_robustness.md](docs/metric_robustness.md). The
+  disparity is in the pronunciations, not the distance formula.
 - CIs are a seeded **percentile** bootstrap. *Checked:* re-deriving every
   headline interval as a **bias-corrected and accelerated (BCa)** bootstrap from
   the same replicates moves no bound by more than ~0.03 and never across its

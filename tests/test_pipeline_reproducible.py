@@ -206,6 +206,20 @@ def test_ecdf_ks_runs_on_committed_scores(tmp_path):
     assert render_figure(afr, eng, ks, tmp_path / "ecdf.png").exists()
 
 
+def test_metric_robustness_runs_on_committed_scores():
+    import csv
+    from metric_robustness import build
+    rows = list(csv.DictReader(open("outputs/scores.csv", encoding="utf-8")))
+    res = build(rows)
+    assert res["n"] == 80
+    # The gap replicates under an unrelated string metric: still large and
+    # significant under Jaro-Winkler, and the two metrics rank names together.
+    assert res["jw"]["effect"] == "large"
+    assert res["jw"]["p"] < 1e-6
+    assert res["jw"]["cliffs_delta"] > 0.7
+    assert res["spearman_rho"] > 0.8
+
+
 def test_hardest_names_runs_on_committed_engine_runs():
     import hardest_names as hn
     for d in hn.DEFAULT_RUNS.values():

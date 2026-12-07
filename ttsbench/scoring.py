@@ -129,6 +129,50 @@ def char_error_rate(reference: str, hypothesis: str) -> float:
     return edit_distance(ref, hyp) / len(ref)
 
 
+def jaro_winkler_similarity(a: str, b: str) -> float:
+    """Jaro-Winkler string similarity in [0, 1] (1.0 = identical).
+
+    A character-matching metric with a different definition from Levenshtein edit
+    distance: it counts characters that match within a sliding window, penalises
+    transpositions, and gives a small bonus for a shared prefix (Winkler, p=0.1,
+    prefix capped at 4). It is used only to check that the English-vs-African gap
+    is not an artefact of choosing one particular string metric (see
+    ``metric_robustness.py``); the headline results stay on CER.
+    """
+    if a == b:
+        return 1.0
+    la, lb = len(a), len(b)
+    if la == 0 or lb == 0:
+        return 0.0
+    window = max(la, lb) // 2 - 1
+    a_matched = [False] * la
+    b_matched = [False] * lb
+    matches = 0
+    for i, ca in enumerate(a):
+        start = max(0, i - window)
+        end = min(i + window + 1, lb)
+        for j in range(start, end):
+            if not b_matched[j] and b[j] == ca:
+                a_matched[i] = b_matched[j] = True
+                matches += 1
+                break
+    if matches == 0:
+        return 0.0
+    # Transpositions: matched chars (in order) that disagree between the strings.
+    ka = [a[i] for i in range(la) if a_matched[i]]
+    kb = [b[j] for j in range(lb) if b_matched[j]]
+    transpositions = sum(1 for x, y in zip(ka, kb) if x != y) / 2
+    jaro = (matches / la + matches / lb +
+            (matches - transpositions) / matches) / 3
+    prefix = 0
+    for ca, cb in zip(a[:4], b[:4]):
+        if ca == cb:
+            prefix += 1
+        else:
+            break
+    return jaro + prefix * 0.1 * (1 - jaro)
+
+
 class Transcriber:
     """A faster-whisper model, loaded once and reused for every clip."""
 
