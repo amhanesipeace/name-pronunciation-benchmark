@@ -52,6 +52,17 @@ neural engines produce natural connected speech, fixing the saturation from §2.
   clearest lesson of the study: *how you evaluate determines whether you can even
   see the bias.*
 
+**Help vs closure, name by name (`context_effect.py`).** Pairing each gTTS name
+with itself across the two conditions separates two claims that the table above
+runs together. The carrier *helps* — the per-name reduction is significant
+(one-sided Wilcoxon signed-rank p ≈ 0.001; 26 of 60 African names improve, 4 get
+worse). It does *not close* the gap: the residual carrier gap is +0.24 with a 95%
+bootstrap CI of [+0.19, +0.29], and about half the African names are unchanged. So
+the disparity is not an artefact of isolated-word synthesis — a partial mitigation,
+not a fix. (Restricted to gTTS: on MMS and espeak isolated synthesis degrades every
+name, the I² ≈ 92% heterogeneity, so a carrier comparison there measures the engine,
+not the names.)
+
 ## Method
 
 Each name is (1) synthesized with a TTS engine's **English** voice (so engines

@@ -69,6 +69,7 @@ name-pronunciation-benchmark/
   recovery_threshold.py robustness: does the recovery gap survive the CER cutoff?
   error_profile.py      decompose CER into substitutions / deletions / insertions
   comparison_charts.py  engine-comparison + carrier-effect bars (from scores)
+  context_effect.py     does a carrier sentence narrow or close the gTTS gap? (paired)
   outputs*/             per-run scores.csv + manifest.csv (tracked); audio ignored
   requirements.txt
 ```

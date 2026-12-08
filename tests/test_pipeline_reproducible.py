@@ -242,6 +242,26 @@ def test_language_homogeneity_on_committed_scores():
     assert all(r["effect"] == "negligible" for r in res["pairwise"])
 
 
+def test_context_effect_on_committed_gtts_runs():
+    import csv
+    from context_effect import analyse
+    if not (ROOT / "outputs_gtts_carrier" / "scores.csv").exists():
+        pytest.skip("committed carrier run not present")
+    iso = list(csv.DictReader(open("outputs/scores.csv", encoding="utf-8")))
+    car = list(csv.DictReader(open("outputs_gtts_carrier/scores.csv",
+                                    encoding="utf-8")))
+    res = analyse(iso, car)
+    assert res["n_african"] == 60 and res["n_english"] == 20
+    # A carrier sentence helps: the gap shrinks and the paired reduction is
+    # significant...
+    assert res["gap_car"] < res["gap_iso"]
+    assert res["wilcoxon_p"] < 0.05
+    # ...but it does not close the gap: a large residual remains, CI above zero.
+    assert res["residual_gap_ci"]["lo"] > 0.1
+    # And the mitigation is partial — a good share of names are unchanged.
+    assert res["unchanged"] > 0
+
+
 def test_hardest_names_runs_on_committed_engine_runs():
     import hardest_names as hn
     for d in hn.DEFAULT_RUNS.values():
