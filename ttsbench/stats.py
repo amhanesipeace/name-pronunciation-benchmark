@@ -127,6 +127,47 @@ def probability_of_superiority(a: list[float], b: list[float]) -> float:
     return (gt + 0.5 * eq) / n if n else 0.5
 
 
+def gini(values: list[float]) -> float:
+    """Gini coefficient of a list of non-negative values, range [0, 1].
+
+    The standard inequality index: 0 means every value is identical, 1 means all
+    the mass sits on a single observation. Applied to per-name CER it measures how
+    *concentrated* the transcription error is — a fairness question distinct from
+    the average gap. Computed from the sorted values via
+    ``G = (2·Σ i·x_(i) − (n+1)·Σx) / (n·Σx)`` (i is 1-based), which equals the
+    relative mean absolute difference. Returns 0 when the total is zero (no error
+    at all) or n < 2.
+    """
+    xs = sorted(v for v in values)
+    n = len(xs)
+    total = sum(xs)
+    if n < 2 or total <= 0:
+        return 0.0
+    weighted = sum((i + 1) * x for i, x in enumerate(xs))
+    return (2 * weighted - (n + 1) * total) / (n * total)
+
+
+def lorenz_curve(values: list[float]) -> list[tuple[float, float]]:
+    """Lorenz-curve points ``(population_fraction, value_fraction)``.
+
+    Values are sorted ascending and accumulated, so the curve runs from (0, 0) to
+    (1, 1); the further it sags below the 45° line of equality, the more the error
+    is concentrated on a few names (the gap between the two is twice the area that
+    the Gini coefficient measures). Returns ``[(0, 0)]`` when the total is zero.
+    """
+    xs = sorted(v for v in values)
+    total = sum(xs)
+    pts = [(0.0, 0.0)]
+    if total <= 0 or not xs:
+        return pts
+    n = len(xs)
+    cum = 0.0
+    for i, x in enumerate(xs):
+        cum += x
+        pts.append(((i + 1) / n, cum / total))
+    return pts
+
+
 def kruskal_test(groups: dict[str, list[float]]) -> dict:
     """Kruskal-Wallis H test across two or more groups.
 

@@ -126,6 +126,15 @@ percentile.](docs/quantile_gap.png)
   a thin tail, consistent with only ~28% of African names being recovered (full
   table: [`docs/quantile_gap.md`](docs/quantile_gap.md)).
 
+**How concentrated the error is (`error_concentration.py`).** The same per-name
+CER, read through the standard inequality tools — a **Lorenz curve** and its
+summary the **Gini coefficient** — becomes a distribution of harm: who bears the
+error? On the gTTS run the Gini of per-name CER is **≈ 0.59**, and African names
+(75% of the benchmark) carry **≈ 99.5%** of all the character error while English
+names (25% of the benchmark) carry **≈ 0.5%**. This is a descriptive restatement,
+not a new effect — but it is the fairness framing a policy reader asks for
+([docs/error_concentration.md](docs/error_concentration.md)).
+
 **CER as an origin classifier.** The same gap can be read as a classification
 problem: how well does CER alone tell an African name from an English one?
 `roc_origin.py` plots the ROC curve and reports the area under it.

@@ -30,6 +30,7 @@
 #   make precision        how many names/group would pin the effect size down? (CI width vs n)
 #   make homogeneity      Kruskal-Wallis: are the 3 African languages poolable?
 #   make context          does a carrier sentence narrow or close the gTTS gap?
+#   make concentration    Lorenz curve + Gini: how concentrated is the error?
 #   make errors           qualitative error tables from the gTTS run
 #   make figures          regenerate EVERY committed figure/report from the
 #                         committed scores (no TTS/ASR stack; skips sensitivity)
@@ -52,7 +53,8 @@ endef
 .PHONY: setup gtts gtts-carrier espeak mms mms-carrier errors test all clean \
         sensitivity forest per-language-forest cross-engine length-check influence \
         power taxonomy recovery-threshold equivalence bootstrap-methods bayesian \
-        quantile roc ks metric precision homogeneity context profile hardest meta summary \
+        quantile roc ks metric precision homogeneity context concentration profile \
+        hardest meta summary \
         validate check-summary validate-dataset claims figures
 
 setup:
@@ -134,6 +136,9 @@ homogeneity:
 context:
 	$(PYTHON) context_effect.py
 
+concentration:
+	$(PYTHON) error_concentration.py
+
 profile:
 	$(PYTHON) error_profile.py --run outputs
 
@@ -178,6 +183,7 @@ figures:
 	$(PYTHON) precision_analysis.py
 	$(PYTHON) language_homogeneity.py
 	$(PYTHON) context_effect.py
+	$(PYTHON) error_concentration.py
 	$(PYTHON) length_confound.py --run outputs
 	$(PYTHON) orthography_confound.py --run outputs
 	$(PYTHON) influence.py --run outputs

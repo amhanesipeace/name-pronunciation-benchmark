@@ -262,6 +262,20 @@ def test_context_effect_on_committed_gtts_runs():
     assert res["unchanged"] > 0
 
 
+def test_error_concentration_on_committed_scores():
+    import csv
+    from error_concentration import analyse
+    rows = list(csv.DictReader(open("outputs/scores.csv", encoding="utf-8")))
+    res = analyse(rows)
+    assert res["n"] == 80 and res["n_african"] == 60
+    # The error is concentrated (high Gini) and borne overwhelmingly by African
+    # names: they are 75% of the benchmark but carry nearly all the error.
+    assert res["gini"] > 0.5
+    assert res["african_pop_frac"] == pytest.approx(0.75)
+    assert res["african_share"] > 0.95
+    assert res["english_share"] < 0.05
+
+
 def test_hardest_names_runs_on_committed_engine_runs():
     import hardest_names as hn
     for d in hn.DEFAULT_RUNS.values():
