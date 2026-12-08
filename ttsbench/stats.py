@@ -16,7 +16,7 @@ import random
 from collections import defaultdict
 from statistics import NormalDist, mean, median, stdev
 
-from scipy.stats import kruskal, ks_2samp, mannwhitneyu
+from scipy.stats import kruskal, ks_2samp, mannwhitneyu, rankdata
 
 _NORMAL = NormalDist()
 
@@ -125,6 +125,73 @@ def probability_of_superiority(a: list[float], b: list[float]) -> float:
                 eq += 1
     n = len(a) * len(b)
     return (gt + 0.5 * eq) / n if n else 0.5
+
+
+def _kendalls_w_from_ranks(rank_vectors: list[list[float]]) -> float:
+    """Kendall's W from already-computed rank vectors (one per rater)."""
+    k = len(rank_vectors)
+    if k < 2:
+        return 0.0
+    n = len(rank_vectors[0])
+    if n < 2:
+        return 0.0
+    r_sum = [sum(rv[i] for rv in rank_vectors) for i in range(n)]
+    r_bar = sum(r_sum) / n
+    s = sum((r - r_bar) ** 2 for r in r_sum)
+    # Tie correction: sum of (t^3 - t) over tie groups, over all raters.
+    tie = 0.0
+    for rv in rank_vectors:
+        counts: dict[float, int] = defaultdict(int)
+        for r in rv:
+            counts[r] += 1
+        tie += sum(t ** 3 - t for t in counts.values())
+    denom = k * k * (n ** 3 - n) - k * tie
+    return (12.0 * s / denom) if denom > 0 else 0.0
+
+
+def kendalls_w(score_vectors: list[list[float]]) -> float:
+    """Kendall's coefficient of concordance W over ``k`` raters and ``n`` items.
+
+    Each vector holds one rater's scores for the same ``n`` items (here: one
+    engine's per-name CER). W is in [0, 1]: 0 is no agreement on the ranking, 1 is
+    perfect agreement. It is the natural multi-rater generalisation of the pairwise
+    Spearman correlations ``cross_engine.py`` already reports — a single number for
+    "do all the engines rank the names the same way?". Ties use average ranks and
+    the standard tie correction.
+    """
+    ranks = [list(rankdata(v)) for v in score_vectors]
+    return _kendalls_w_from_ranks(ranks)
+
+
+def kendalls_w_test(score_vectors: list[list[float]], *, n_perm: int = 2000,
+                    seed: int = 0) -> dict:
+    """Permutation test for Kendall's W (concordance beyond chance).
+
+    The chi-square approximation ``k(n-1)W`` is unreliable at the sample sizes
+    here, so the p-value is computed directly: each rater's ranks are shuffled
+    independently ``n_perm`` times (the null of no concordance) and we count how
+    often a reshuffled W is at least the observed one. One-sided — W is
+    non-negative and larger means more agreement. Uses the ``(b+1)/(m+1)``
+    correction, so p is never exactly zero. Seeded → reproducible.
+    """
+    ranks = [list(rankdata(v)) for v in score_vectors]
+    w = _kendalls_w_from_ranks(ranks)
+    k = len(ranks)
+    n = len(ranks[0]) if ranks else 0
+    if k < 2 or n < 2:
+        return {"W": w, "p": 1.0, "k": k, "n": n, "n_perm": 0}
+    rng = random.Random(seed)
+    at_least = 0
+    for _ in range(n_perm):
+        shuffled = []
+        for rv in ranks:
+            perm = list(rv)
+            rng.shuffle(perm)
+            shuffled.append(perm)
+        if _kendalls_w_from_ranks(shuffled) >= w:
+            at_least += 1
+    return {"W": w, "p": (at_least + 1) / (n_perm + 1), "k": k, "n": n,
+            "n_perm": n_perm}
 
 
 def gini(values: list[float]) -> float:

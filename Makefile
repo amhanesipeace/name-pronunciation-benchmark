@@ -31,6 +31,7 @@
 #   make homogeneity      Kruskal-Wallis: are the 3 African languages poolable?
 #   make context          does a carrier sentence narrow or close the gTTS gap?
 #   make concentration    Lorenz curve + Gini: how concentrated is the error?
+#   make concordance      Kendall's W: do the 3 engines agree on the name ranking?
 #   make errors           qualitative error tables from the gTTS run
 #   make figures          regenerate EVERY committed figure/report from the
 #                         committed scores (no TTS/ASR stack; skips sensitivity)
@@ -54,7 +55,7 @@ endef
         sensitivity forest per-language-forest cross-engine length-check influence \
         power taxonomy recovery-threshold equivalence bootstrap-methods bayesian \
         quantile roc ks metric precision homogeneity context concentration profile \
-        hardest meta summary \
+        hardest concordance meta summary \
         validate check-summary validate-dataset claims figures
 
 setup:
@@ -139,6 +140,9 @@ context:
 concentration:
 	$(PYTHON) error_concentration.py
 
+concordance:
+	$(PYTHON) rank_concordance.py
+
 profile:
 	$(PYTHON) error_profile.py --run outputs
 
@@ -190,6 +194,7 @@ figures:
 	$(PYTHON) power_analysis.py --run outputs
 	$(PYTHON) error_profile.py --run outputs
 	$(PYTHON) hardest_names.py
+	$(PYTHON) rank_concordance.py
 	$(PYTHON) meta_analysis.py
 	$(PYTHON) results_summary.py
 	$(PYTHON) error_analysis.py --scores outputs/scores.csv --top 5 --out docs/error_analysis_gtts.md

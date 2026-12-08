@@ -354,6 +354,19 @@ population-level property, not a short blocklist. The hardest by consensus
 (Obiageli, Aliyu, Hauwa, Zainab, Maryam…) and the full per-engine table are in
 [`docs/hardest_names.md`](docs/hardest_names.md).
 
+**One number for all three at once (`rank_concordance.py`).** Kendall's
+coefficient of concordance W is the multi-rater summary the pairwise Spearman and
+the consensus counts circle around: across all three isolated engines W ≈ **0.37**
+over the 80 names (permutation p ≈ 0.18 — *not* significant), and ≈ 0.33 over the
+African names alone. This is the honest, easily-overclaimed boundary of the study.
+It is **not** a contradiction of the headline: *between* groups every engine ranks
+African names above English ones (that is what the meta-analysis pools), but
+*within* the African names the engines agree only moderately on exactly which are
+hardest — each system's grapheme-to-phoneme failures are partly its own. The
+group-level disparity is reproducible; the name-level ranking is only partly a
+property of the names (consistent with the I² ≈ 92% heterogeneity below;
+[`docs/rank_concordance.md`](docs/rank_concordance.md)).
+
 ## Pooling the engines: one estimate, honest heterogeneity
 
 The per-name view above asks whether the *names* agree across systems; the

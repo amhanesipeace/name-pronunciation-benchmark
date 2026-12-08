@@ -276,6 +276,22 @@ def test_error_concentration_on_committed_scores():
     assert res["english_share"] < 0.05
 
 
+def test_rank_concordance_on_committed_engine_runs():
+    import rank_concordance as rc
+    for d in rc.DEFAULT_RUNS.values():
+        if not (ROOT / d / "scores.csv").exists():
+            pytest.skip(f"committed run {d} not present")
+    runs = {e: rc.load_run(ROOT / d) for e, d in rc.DEFAULT_RUNS.items()}
+    res = rc.analyse(runs, n_perm=1000, seed=0)
+    assert res["overall"]["k"] == 3 and res["overall"]["n"] == 80
+    assert res["n_african"] == 60
+    # Honest nuance: name-level agreement across the three engines is only
+    # moderate (not strong), so W sits well below 1 on both rankings.
+    assert 0.2 < res["overall"]["W"] < 0.6
+    assert res["african"]["W"] < res["overall"]["W"]      # even lower within-group
+    assert "moderate" in rc.render_markdown(res)
+
+
 def test_hardest_names_runs_on_committed_engine_runs():
     import hardest_names as hn
     for d in hn.DEFAULT_RUNS.values():
