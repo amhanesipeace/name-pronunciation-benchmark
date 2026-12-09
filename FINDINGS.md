@@ -108,6 +108,16 @@ pairwise Cliff's δ is negligible (|δ| ≤ 0.08) — so collapsing them into on
 "African" group is justified rather than assumed (`language_homogeneity.py`,
 [docs/language_homogeneity.md](docs/language_homogeneity.md)).
 
+**The shift estimate that matches the rank test (`hodges_lehmann.py`).** The
+headline pairs a Mann-Whitney U test with a *mean* gap, but the mean is pulled up
+by the skew. The **Hodges-Lehmann** estimate — the median of all African-minus-
+English CER differences, the location estimator that belongs to the rank test —
+is **+0.33** with a **distribution-free** 95% CI of **[+0.17, +0.43]** (an order
+statistic of the 1,200 pairwise differences; no bootstrap, no normality). It sits
+just below the +0.36 mean precisely because it ignores the extreme tail, and it is
+one more estimator — alongside mean, median, Cliff's δ and PS — that lands on the
+same large, positive gap ([docs/hodges_lehmann.md](docs/hodges_lehmann.md)).
+
 **Where in the distribution the gap lives.** The mean and median summarise the
 centre; they do not say whether the disparity is a uniform shift or a tail of a
 few hard names. The **quantile treatment effect** (`quantile_gap.py`) answers

@@ -311,6 +311,20 @@ def test_replication_holdout_on_committed_ext_run():
     assert o["cliffs_delta_ci"]["lo"] <= h["cliffs_delta"] <= o["cliffs_delta_ci"]["hi"]
 
 
+def test_hodges_lehmann_on_committed_scores():
+    import csv
+    from hodges_lehmann import analyse
+    rows = list(csv.DictReader(open("outputs/scores.csv", encoding="utf-8")))
+    res = analyse(rows, n_boot=500, seed=0)
+    assert res["hl_ci"]["n_pairs"] == 60 * 20
+    # The rank-test shift estimate agrees with the documented gap and its
+    # distribution-free interval stays above zero...
+    assert res["hl"] == pytest.approx(0.333, abs=0.01)
+    assert res["hl_ci"]["lo"] > 0
+    # ...and it sits at or below the skew-inflated mean gap.
+    assert res["hl"] <= res["mean_gap"] + 1e-9
+
+
 def test_hardest_names_runs_on_committed_engine_runs():
     import hardest_names as hn
     for d in hn.DEFAULT_RUNS.values():

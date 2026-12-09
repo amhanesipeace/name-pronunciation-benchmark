@@ -235,6 +235,53 @@ def lorenz_curve(values: list[float]) -> list[tuple[float, float]]:
     return pts
 
 
+def hodges_lehmann(a: list[float], b: list[float]) -> float:
+    """Hodges-Lehmann estimate of the shift between two samples (median of all
+    pairwise differences ``a_i − b_j``).
+
+    This is the location estimator that *belongs to* the Mann-Whitney U test the
+    study already reports: where the mean gap estimates the difference of means and
+    is pulled by the skew, and the difference of medians ignores most of the data,
+    the HL estimate is the median of every African-minus-English CER difference —
+    robust, and the natural "typical gap between a random pair" to read alongside
+    the rank test. Returns 0.0 if either sample is empty.
+    """
+    if not a or not b:
+        return 0.0
+    diffs = sorted(x - y for x in a for y in b)
+    return median(diffs)
+
+
+def hodges_lehmann_ci(a: list[float], b: list[float], *,
+                      confidence: float = 0.95) -> dict:
+    """Distribution-free CI for the Hodges-Lehmann shift (Moses interval).
+
+    The interval is a pair of order statistics of the ``n·m`` pairwise differences,
+    with the rank chosen from the Mann-Whitney null via its normal approximation::
+
+        C = round( n·m/2 − z · sqrt( n·m·(n+m+1) / 12 ) )
+
+    and the CI is the ``C``-th smallest and ``C``-th largest difference. Unlike the
+    bootstrap intervals elsewhere it needs no resampling and no normality — it is
+    the exact companion of the rank test. Returns ``{point, lo, hi, confidence,
+    n_pairs}``.
+    """
+    if not a or not b:
+        return {"point": 0.0, "lo": 0.0, "hi": 0.0,
+                "confidence": confidence, "n_pairs": 0}
+    diffs = sorted(x - y for x in a for y in b)
+    nm = len(diffs)
+    n1, n2 = len(a), len(b)
+    point = median(diffs)
+    z = _NORMAL.inv_cdf(1 - (1 - confidence) / 2)
+    c = round(nm / 2 - z * math.sqrt(n1 * n2 * (n1 + n2 + 1) / 12))
+    c = max(1, min(c, nm))                       # keep the rank in range
+    lo = diffs[c - 1]                            # C-th smallest (1-indexed)
+    hi = diffs[nm - c]                           # C-th largest
+    return {"point": point, "lo": lo, "hi": hi,
+            "confidence": confidence, "n_pairs": nm}
+
+
 def kruskal_test(groups: dict[str, list[float]]) -> dict:
     """Kruskal-Wallis H test across two or more groups.
 
