@@ -489,6 +489,15 @@ proper (and ethically correct) next step.
   1.5×10⁻⁸) and the two metrics rank the names almost identically (Spearman ρ =
   0.97) — see [docs/metric_robustness.md](docs/metric_robustness.md). The
   disparity is in the pronunciations, not the distance formula.
+- **Not a metric-severity artefact either.** Dropping exact characters entirely
+  and matching on an English-designed phonetic code (**Soundex**) still leaves a
+  gap: English names hit their code ~95% of the time, African names ~67% (diff
+  28%, 95% CI [7%, 42%]) — and Soundex is both lenient *and* English-oriented, so
+  it is biased against finding an African deficit and the gap is if anything an
+  underestimate. The nuance worth keeping: 67% phonetic is far above the 17%
+  exact-recovery rate, so many African failures are near-misses that keep the
+  consonant skeleton, not total losses (see
+  [docs/phonetic_robustness.md](docs/phonetic_robustness.md)).
 - CIs are a seeded **percentile** bootstrap. *Checked:* re-deriving every
   headline interval as a **bias-corrected and accelerated (BCa)** bootstrap from
   the same replicates moves no bound by more than ~0.03 and never across its

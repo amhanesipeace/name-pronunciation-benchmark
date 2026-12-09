@@ -338,6 +338,21 @@ def test_tail_severity_on_committed_scores():
     assert res["headline_gap_ci"]["lo"] > 0.5      # tail gap clearly positive
 
 
+def test_phonetic_robustness_on_committed_scores():
+    import csv
+    from phonetic_robustness import analyse
+    rows = list(csv.DictReader(open("outputs/scores.csv", encoding="utf-8")))
+    res = analyse(rows)
+    assert res["english"]["n"] == 20 and res["african"]["n"] == 60
+    # A phonetic gap survives even the lenient English-oriented Soundex code...
+    assert res["english"]["phon_rate"]["p"] > 0.85
+    assert res["african"]["phon_rate"]["p"] < res["english"]["phon_rate"]["p"]
+    assert res["phon_gap_ci"]["lo"] > 0
+    # ...yet the African phonetic rate is well above its exact-recovery rate
+    # (many failures keep the consonant skeleton).
+    assert res["african"]["phon_rate"]["p"] > res["african"]["exact_rate"]
+
+
 def test_hardest_names_runs_on_committed_engine_runs():
     import hardest_names as hn
     for d in hn.DEFAULT_RUNS.values():

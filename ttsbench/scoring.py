@@ -173,6 +173,48 @@ def jaro_winkler_similarity(a: str, b: str) -> float:
     return jaro + prefix * 0.1 * (1 - jaro)
 
 
+# Soundex consonant classes (the standard Russell/American Soundex mapping).
+_SOUNDEX_CODES = {
+    **dict.fromkeys("bfpv", "1"),
+    **dict.fromkeys("cgjkqsxz", "2"),
+    **dict.fromkeys("dt", "3"),
+    "l": "4",
+    **dict.fromkeys("mn", "5"),
+    "r": "6",
+}
+
+
+def soundex(text: str) -> str:
+    """American Soundex code of a word: a leading letter plus three digits.
+
+    A *phonetic* key rather than a character one: names that sound alike collapse
+    to the same code (Robert/Rupert -> R163). It is used to ask a different
+    robustness question from CER or Jaro-Winkler — not "how many characters
+    differ" but "did the recogniser land in the same phonetic neighbourhood at
+    all". Note Soundex was designed for English/European surnames, so it is a
+    deliberately *lenient, English-oriented* criterion (see
+    ``phonetic_robustness.py``); the headline results stay on CER. Returns "" for
+    input with no letters.
+    """
+    s = re.sub(r"[^a-z]", "", text.lower())
+    if not s:
+        return ""
+    first = s[0]
+    prev = _SOUNDEX_CODES.get(first, "")
+    digits = ""
+    for ch in s[1:]:
+        code = _SOUNDEX_CODES.get(ch, "")
+        if code and code != prev:
+            digits += code
+        # h and w are transparent: they do not reset the "previous code" guard,
+        # so letters either side of them are still treated as adjacent.
+        if ch not in ("h", "w"):
+            prev = code
+        if len(digits) == 3:
+            break
+    return (first.upper() + digits + "000")[:4]
+
+
 class Transcriber:
     """A faster-whisper model, loaded once and reused for every clip."""
 

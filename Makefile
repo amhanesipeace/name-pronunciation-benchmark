@@ -27,6 +27,7 @@
 #   make roc              ROC/AUC of CER as an origin classifier + Youden cutoff
 #   make ks               Kolmogorov-Smirnov test + ECDF plot of the two distributions
 #   make metric           robustness: does the gap survive a different string metric? (Jaro-Winkler)
+#   make phonetic         robustness: does the gap survive a Soundex phonetic match?
 #   make precision        how many names/group would pin the effect size down? (CI width vs n)
 #   make homogeneity      Kruskal-Wallis: are the 3 African languages poolable?
 #   make context          does a carrier sentence narrow or close the gTTS gap?
@@ -57,7 +58,7 @@ endef
 .PHONY: setup gtts gtts-carrier espeak mms mms-carrier errors test all clean \
         sensitivity forest per-language-forest cross-engine length-check influence \
         power taxonomy recovery-threshold equivalence bootstrap-methods bayesian \
-        quantile roc ks metric precision homogeneity context concentration profile \
+        quantile roc ks metric phonetic precision homogeneity context concentration profile \
         hardest concordance replication hodges tail meta summary \
         validate check-summary validate-dataset claims figures
 
@@ -131,6 +132,9 @@ ks:
 metric:
 	$(PYTHON) metric_robustness.py
 
+phonetic:
+	$(PYTHON) phonetic_robustness.py
+
 precision:
 	$(PYTHON) precision_analysis.py
 
@@ -196,6 +200,7 @@ figures:
 	$(PYTHON) roc_origin.py
 	$(PYTHON) ecdf_ks.py
 	$(PYTHON) metric_robustness.py
+	$(PYTHON) phonetic_robustness.py
 	$(PYTHON) precision_analysis.py
 	$(PYTHON) language_homogeneity.py
 	$(PYTHON) context_effect.py
