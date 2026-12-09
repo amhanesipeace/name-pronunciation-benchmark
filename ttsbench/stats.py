@@ -424,6 +424,26 @@ def sample_quantile(values: list[float], q: float) -> float:
     return _percentile(sorted(values), q)
 
 
+def expected_shortfall(values: list[float], q: float) -> float:
+    """Mean of the worst ``(1 − q)`` fraction of ``values`` (upper-tail ES).
+
+    The quantile at level ``q`` says *where* the tail starts; the expected
+    shortfall says *how bad it is beyond there* — the average CER among the worst
+    names, not just the cut-point. Borrowed from risk analysis, where a quantile
+    (value-at-risk) is routinely paired with the tail mean (expected shortfall)
+    because two distributions can share a quantile yet differ sharply in how
+    severe their worst cases are. Here it answers "when this system butchers a
+    name, how badly?". The tail size is ``k = max(1, round(n·(1 − q)))`` largest
+    values. Returns 0.0 for an empty sample.
+    """
+    xs = sorted(values, reverse=True)
+    n = len(xs)
+    if n == 0:
+        return 0.0
+    k = max(1, round(n * (1 - q)))
+    return mean(xs[:k])
+
+
 def _bca_endpoints(fn, pools: list[list[float]], point: float,
                    boot_sorted: list[float], alpha: float) -> tuple[float, float] | None:
     """Bias-corrected and accelerated (BCa) percentile endpoints.

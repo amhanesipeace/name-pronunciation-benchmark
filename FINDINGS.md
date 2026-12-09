@@ -136,6 +136,16 @@ percentile.](docs/quantile_gap.png)
   a thin tail, consistent with only ~28% of African names being recovered (full
   table: [`docs/quantile_gap.md`](docs/quantile_gap.md)).
 
+**How severe the worst cases are (`tail_severity.py`).** A quantile marks where the
+tail starts; the **expected shortfall** (the mean CER *beyond* it, a standard
+risk measure) says how bad it gets. Among the worst 10% of African names the mean
+CER is **≈ 1.10** — above 1.0, meaning the transcription carries more wrong
+characters than the name has, a name swallowed by a longer English phrase — versus
+≈ 0.06 for the worst English names (tail gap +1.04, 95% CI [+0.69, +1.39]).
+Severity is a harm distinct from frequency: the recovery rate says how *many*
+names fail; this says that when they fail, they fail *completely*
+([docs/tail_severity.md](docs/tail_severity.md)).
+
 **How concentrated the error is (`error_concentration.py`).** The same per-name
 CER, read through the standard inequality tools — a **Lorenz curve** and its
 summary the **Gini coefficient** — becomes a distribution of harm: who bears the

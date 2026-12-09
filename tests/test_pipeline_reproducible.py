@@ -325,6 +325,19 @@ def test_hodges_lehmann_on_committed_scores():
     assert res["hl"] <= res["mean_gap"] + 1e-9
 
 
+def test_tail_severity_on_committed_scores():
+    import csv
+    from tail_severity import analyse
+    rows = list(csv.DictReader(open("outputs/scores.csv", encoding="utf-8")))
+    res = analyse(rows, n_boot=500, seed=0)
+    worst10 = next(t for t in res["tail"] if t["worst_pct"] == 10)
+    # The worst 10% of African names average a CER above 1.0 (names replaced by
+    # longer English phrases), dwarfing the English tail.
+    assert worst10["african"] > 1.0
+    assert worst10["english"] < 0.2
+    assert res["headline_gap_ci"]["lo"] > 0.5      # tail gap clearly positive
+
+
 def test_hardest_names_runs_on_committed_engine_runs():
     import hardest_names as hn
     for d in hn.DEFAULT_RUNS.values():
