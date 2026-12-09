@@ -292,6 +292,25 @@ def test_rank_concordance_on_committed_engine_runs():
     assert "moderate" in rc.render_markdown(res)
 
 
+def test_replication_holdout_on_committed_ext_run():
+    import csv
+    from replication_holdout import analyse
+    if not (ROOT / "outputs_ext_gtts" / "scores.csv").exists():
+        pytest.skip("committed extended run not present")
+    original = list(csv.DictReader(open("outputs/scores.csv", encoding="utf-8")))
+    extended = list(csv.DictReader(open("outputs_ext_gtts/scores.csv",
+                                         encoding="utf-8")))
+    res = analyse(original, extended, n_boot=500, seed=0)
+    assert res["n_heldout"] == 40                 # 10 English + 30 African, fresh
+    h, o = res["heldout"], res["original"]
+    # The effect replicates out-of-sample: large, significant, same direction.
+    assert h["african_n"] == 30 and h["english_n"] == 10
+    assert h["effect"] == "large" and h["p"] < 1e-3
+    assert h["cliffs_delta"] > 0.7
+    # Held-out point estimate sits inside the original's bootstrap CI (overlap).
+    assert o["cliffs_delta_ci"]["lo"] <= h["cliffs_delta"] <= o["cliffs_delta_ci"]["hi"]
+
+
 def test_hardest_names_runs_on_committed_engine_runs():
     import hardest_names as hn
     for d in hn.DEFAULT_RUNS.values():

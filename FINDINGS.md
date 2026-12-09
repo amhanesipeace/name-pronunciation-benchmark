@@ -247,6 +247,16 @@ English vs African: Cliff's **δ = +0.84 (large)**, **p ≈ 1×10⁻¹²** — a
 significance level than at n=80, with every per-language gap significant after
 correction. The effect is not an artifact of the small sample.
 
+**Out-of-sample, not just larger (`replication_holdout.py`).** The 120-name run is
+a *superset* of the headline 80, so the 40 names unique to it (10 English, 30
+African) are a set the headline never saw. Scored on their own they reproduce the
+effect: mean gap **+0.39** (headline +0.36), Cliff's **δ = +0.83** (headline +0.82),
+PS **0.92**, p ≈ 3×10⁻⁵, with bootstrap CIs that overlap the headline almost
+entirely. So the disparity is not an artefact of the specific 60 African names
+first chosen — it reappears on fresh names. (This is replication within the study's
+own sourcing process, not an independent corpus; see
+[`docs/replication_holdout.md`](docs/replication_holdout.md).)
+
 ![CER by language, n=120](docs/cer_by_language_ext120.png)
 
 **Carrier replication (n=120) holds too:** gTTS+carrier English 0.00 / African
