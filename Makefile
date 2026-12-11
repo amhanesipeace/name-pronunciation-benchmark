@@ -25,6 +25,7 @@
 #   make bootstrap-methods are the reported CIs robust to the bootstrap method (BCa)?
 #   make bayesian         Bayesian-bootstrap posterior for the gap (P(gap>0))
 #   make quantile         quantile treatment effect: where in the distribution the gap sits
+#   make predictive-range prediction interval: CER to expect for the next unseen name
 #   make roc              ROC/AUC of CER as an origin classifier + Youden cutoff
 #   make ks               Kolmogorov-Smirnov test + ECDF plot of the two distributions
 #   make metric           robustness: does the gap survive a different string metric? (Jaro-Winkler)
@@ -63,7 +64,7 @@ endef
         power taxonomy recovery-threshold equivalence multiplicity bootstrap-methods bayesian \
         quantile roc ks metric phonetic precision homogeneity origin-variance \
         context concentration profile \
-        hardest concordance reliability replication hodges tail meta summary \
+        hardest concordance reliability replication hodges tail predictive-range meta summary \
         validate check-summary validate-dataset claims figures
 
 setup:
@@ -172,6 +173,9 @@ hodges:
 tail:
 	$(PYTHON) tail_severity.py
 
+predictive-range:
+	$(PYTHON) predictive_range.py
+
 profile:
 	$(PYTHON) error_profile.py --run outputs
 
@@ -231,6 +235,7 @@ figures:
 	$(PYTHON) replication_holdout.py
 	$(PYTHON) hodges_lehmann.py
 	$(PYTHON) tail_severity.py
+	$(PYTHON) predictive_range.py
 	$(PYTHON) meta_analysis.py
 	$(PYTHON) results_summary.py
 	$(PYTHON) error_analysis.py --scores outputs/scores.csv --top 5 --out docs/error_analysis_gtts.md

@@ -548,6 +548,61 @@ def expected_shortfall(values: list[float], q: float) -> float:
     return mean(xs[:k])
 
 
+def upper_prediction_bound(values: list[float], *, coverage: float = 0.90) -> dict:
+    """Distribution-free upper prediction bound for one *future* observation.
+
+    Every interval the study reports so far is a *confidence* interval — a statement
+    about a population *parameter* (the mean gap, Cliff's δ, the HL shift). This is a
+    different object: a *prediction* interval for the *next, as-yet-unseen* name of a
+    group. For an error metric the one-sided upper bound is the natural form — "how
+    bad might the next name be?" — and it needs no distributional assumption at all.
+
+    For a continuous distribution the ``u``-th smallest of ``n`` observations
+    satisfies ``P(X_future ≤ X_(u)) = u / (n + 1)``, so the smallest order statistic
+    with ``u / (n + 1) ≥ coverage`` is a valid upper bound. ``u = ceil(coverage·
+    (n + 1))``; if that exceeds ``n`` the sample is too small to certify the bound
+    distribution-free (``exact=False``, ``bound=+inf``, and the best attainable
+    coverage ``n / (n + 1)`` is reported). Returns ``{bound, coverage, achieved,
+    rank, n, exact}``.
+    """
+    xs = sorted(values)
+    n = len(xs)
+    if n == 0:
+        return {"bound": math.inf, "coverage": coverage, "achieved": 0.0,
+                "rank": 0, "n": 0, "exact": False}
+    u = math.ceil(coverage * (n + 1))
+    if u > n:
+        return {"bound": math.inf, "coverage": coverage, "achieved": n / (n + 1),
+                "rank": n + 1, "n": n, "exact": False}
+    return {"bound": xs[u - 1], "coverage": coverage, "achieved": u / (n + 1),
+            "rank": u, "n": n, "exact": True}
+
+
+def prediction_interval(values: list[float], *, coverage: float = 0.90) -> dict:
+    """Distribution-free two-sided prediction interval for one future observation.
+
+    The central companion to :func:`upper_prediction_bound`: a pair of order
+    statistics ``(X_(l), X_(u))`` that contains the next unseen observation with
+    probability ``(u − l) / (n + 1)``, with no distributional assumption. The tails
+    are split evenly — ``l = floor(t·(n + 1))`` and ``u = ceil((1 − t)·(n + 1))`` for
+    ``t = (1 − coverage) / 2`` — and clamped into ``[1, n]``. Returns ``{lo, hi,
+    coverage, achieved, n}``; ``exact`` is false when clamping shrinks the achievable
+    coverage below the target (``n`` too small).
+    """
+    xs = sorted(values)
+    n = len(xs)
+    if n == 0:
+        return {"lo": 0.0, "hi": 0.0, "coverage": coverage, "achieved": 0.0,
+                "n": 0, "exact": False}
+    t = (1 - coverage) / 2
+    l = max(1, math.floor(t * (n + 1)))
+    u = math.ceil((1 - t) * (n + 1))
+    exact = u <= n
+    u = min(u, n)
+    return {"lo": xs[l - 1], "hi": xs[u - 1], "coverage": coverage,
+            "achieved": (u - l) / (n + 1), "n": n, "exact": exact}
+
+
 def _bca_endpoints(fn, pools: list[list[float]], point: float,
                    boot_sorted: list[float], alpha: float) -> tuple[float, float] | None:
     """Bias-corrected and accelerated (BCa) percentile endpoints.

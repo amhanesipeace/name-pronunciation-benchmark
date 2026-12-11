@@ -175,6 +175,20 @@ Severity is a harm distinct from frequency: the recovery rate says how *many*
 names fail; this says that when they fail, they fail *completely*
 ([docs/tail_severity.md](docs/tail_severity.md)).
 
+**What to expect for the *next* name (`predictive_range.py`).** Every interval
+above is a *confidence* interval — about a population parameter. A practitioner
+about to deploy asks a different question: for the next, as-yet-unseen African
+name, what CER should I budget for? That is a *prediction* interval (about a future
+observation), and built distribution-free from order statistics it is stark. For
+English the 90% upper prediction bound is **0.000** (95%: 0.111) — budget
+essentially perfect transcription. For African names the 90% upper bound is
+**0.778** and the 95% bound is **1.000** — to cover nine of ten unseen names you
+must allow a CER up to ~0.78, and to cover 95% a *completely wrong* transcription.
+The point the mean gap cannot make: the harm is not only a worse *average* but an
+enormous *predictive spread* — no individual African name can be promised a usable
+result, so a system that is "fine on average" can still fail catastrophically on
+the next name ([docs/predictive_range.md](docs/predictive_range.md)).
+
 **How concentrated the error is (`error_concentration.py`).** The same per-name
 CER, read through the standard inequality tools — a **Lorenz curve** and its
 summary the **Gini coefficient** — becomes a distribution of harm: who bears the

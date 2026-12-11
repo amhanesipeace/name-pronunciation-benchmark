@@ -61,6 +61,7 @@ name-pronunciation-benchmark/
   hodges_lehmann.py     the rank-test shift estimate + distribution-free CI
   bayesian_gap.py       Bayesian-bootstrap posterior for the gap: P(gap>0), P(PS>0.5)
   quantile_gap.py       quantile treatment effect: where in the distribution the gap sits
+  predictive_range.py   prediction interval: what CER to expect for the next unseen name
   tail_severity.py      expected shortfall: how bad are the worst names?
   roc_origin.py         ROC/AUC of CER as an origin classifier + Youden-optimal cutoff
   ecdf_ks.py            Kolmogorov-Smirnov test + ECDF plot of the two CER distributions

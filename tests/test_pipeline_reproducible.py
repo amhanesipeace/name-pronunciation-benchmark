@@ -371,6 +371,21 @@ def test_measurement_reliability_on_committed_engine_runs():
     assert ov["icc_c1"] >= ov["icc_a1"] - 1e-9
 
 
+def test_predictive_range_on_committed_scores():
+    import csv
+    from predictive_range import analyse
+    rows = list(csv.DictReader(open("outputs/scores.csv", encoding="utf-8")))
+    res = analyse(rows)
+    e, a = res["english"], res["african"]
+    assert e["n"] == 20 and a["n"] == 60
+    # The next unseen English name is near-perfect; the African predictive range is
+    # enormous (a prediction interval, not a confidence interval).
+    assert e["upper90"]["exact"] and a["upper90"]["exact"]
+    assert e["upper90"]["bound"] < 0.15
+    assert a["upper90"]["bound"] > 0.6
+    assert a["upper95"]["bound"] > a["upper90"]["bound"] - 1e-9
+
+
 def test_multiplicity_on_committed_engine_runs():
     import hardest_names as hn
     from multiplicity import analyse
