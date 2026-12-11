@@ -194,6 +194,61 @@ def kendalls_w_test(score_vectors: list[list[float]], *, n_perm: int = 2000,
             "n_perm": n_perm}
 
 
+def intraclass_correlation(score_vectors: list[list[float]]) -> dict:
+    """Two-way-random-effects ICC for ``k`` raters scoring the same ``n`` subjects.
+
+    Where :func:`kendalls_w` asks whether the engines agree on the *ranking* of the
+    names, this asks the stricter question of whether they agree on the actual CER
+    *number* — absolute agreement on the magnitude, not just the order. The two can
+    diverge sharply: if one engine saturates and scores every name high, it can rank
+    the names identically (W ≈ 1) yet share almost no absolute agreement (ICC ≈ 0).
+
+    Each vector holds one rater's scores for the same ``n`` subjects (one engine's
+    per-name CER, aligned by name). A two-way ANOVA on the ``n × k`` table gives the
+    between-subject (MSR), between-rater (MSC) and residual (MSE) mean squares, and
+    from them two single-measure coefficients in (roughly) [0, 1]:
+
+      - **ICC(A,1)** — absolute agreement:
+        ``(MSR − MSE) / (MSR + (k−1)·MSE + (k/n)·(MSC − MSE))`` — penalises a
+        systematic level difference between raters (an engine that scores high
+        across the board);
+      - **ICC(C,1)** — consistency:
+        ``(MSR − MSE) / (MSR + (k−1)·MSE)`` — ignores a constant rater offset, so
+        it is the higher of the two whenever the raters differ mainly in level.
+
+    Returns ``{icc_a1, icc_c1, n, k, msr, msc, mse}``; a degenerate table (k < 2,
+    n < 2, or no residual error) yields zeros.
+    """
+    k = len(score_vectors)
+    if k < 2:
+        return {"icc_a1": 0.0, "icc_c1": 0.0, "n": 0, "k": k,
+                "msr": 0.0, "msc": 0.0, "mse": 0.0}
+    n = len(score_vectors[0])
+    if n < 2:
+        return {"icc_a1": 0.0, "icc_c1": 0.0, "n": n, "k": k,
+                "msr": 0.0, "msc": 0.0, "mse": 0.0}
+    allv = [x for v in score_vectors for x in v]
+    grand = mean(allv)
+    row = [mean(score_vectors[j][i] for j in range(k)) for i in range(n)]  # per subject
+    col = [mean(score_vectors[j][i] for i in range(n)) for j in range(k)]  # per rater
+    ssr = k * sum((row[i] - grand) ** 2 for i in range(n))
+    ssc = n * sum((col[j] - grand) ** 2 for j in range(k))
+    sst = sum((x - grand) ** 2 for x in allv)
+    sse = sst - ssr - ssc
+    msr = ssr / (n - 1)
+    msc = ssc / (k - 1)
+    mse = sse / ((n - 1) * (k - 1))
+    if mse <= 0 and msr <= 0:
+        return {"icc_a1": 0.0, "icc_c1": 0.0, "n": n, "k": k,
+                "msr": msr, "msc": msc, "mse": mse}
+    denom_a = msr + (k - 1) * mse + (k / n) * (msc - mse)
+    denom_c = msr + (k - 1) * mse
+    icc_a1 = (msr - mse) / denom_a if denom_a != 0 else 0.0
+    icc_c1 = (msr - mse) / denom_c if denom_c != 0 else 0.0
+    return {"icc_a1": icc_a1, "icc_c1": icc_c1, "n": n, "k": k,
+            "msr": msr, "msc": msc, "mse": mse}
+
+
 def gini(values: list[float]) -> float:
     """Gini coefficient of a list of non-negative values, range [0, 1].
 

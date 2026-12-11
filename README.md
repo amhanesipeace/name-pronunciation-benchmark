@@ -47,6 +47,7 @@ name-pronunciation-benchmark/
   cross_engine.py       per-name CER agreement between two engines (Spearman)
   hardest_names.py      which names are hard across 3 engines (rank consensus)
   rank_concordance.py   Kendall's W: do the 3 engines agree on the name ranking?
+  measurement_reliability.py ICC: is the raw CER an absolute scale or engine-relative?
   replication_holdout.py does the gap hold on the 40 names the headline never saw?
   meta_analysis.py      random-effects pool of the gap across the 3 engines
   results_summary.py    recompute the headline numbers -> results_summary.json

@@ -353,6 +353,24 @@ def test_phonetic_robustness_on_committed_scores():
     assert res["african"]["phon_rate"]["p"] > res["african"]["exact_rate"]
 
 
+def test_measurement_reliability_on_committed_engine_runs():
+    import hardest_names as hn
+    from measurement_reliability import analyse
+    for d in hn.DEFAULT_RUNS.values():
+        if not (ROOT / d / "scores.csv").exists():
+            pytest.skip(f"committed run {d} not present")
+    runs = {e: hn.load_run(ROOT / d) for e, d in hn.DEFAULT_RUNS.items()}
+    res = analyse(runs)
+    assert res["n_all"] == 80 and res["n_african"] == 60
+    ov = res["overall"]
+    # Raw CER is engine-relative, not an absolute scale: both ICCs ~ 0 because the
+    # between-engine mean square dwarfs the between-name one (saturation).
+    assert ov["icc_a1"] < 0.2 and ov["icc_c1"] < 0.2
+    assert ov["msc"] > ov["msr"]
+    # Consistency is never below absolute agreement (it ignores the level offset).
+    assert ov["icc_c1"] >= ov["icc_a1"] - 1e-9
+
+
 def test_hardest_names_runs_on_committed_engine_runs():
     import hardest_names as hn
     for d in hn.DEFAULT_RUNS.values():

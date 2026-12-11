@@ -33,6 +33,7 @@
 #   make context          does a carrier sentence narrow or close the gTTS gap?
 #   make concentration    Lorenz curve + Gini: how concentrated is the error?
 #   make concordance      Kendall's W: do the 3 engines agree on the name ranking?
+#   make reliability      ICC: is the raw CER an absolute scale or engine-relative?
 #   make replication      does the gap hold on the 40 held-out extended-set names?
 #   make hodges           Hodges-Lehmann shift + distribution-free CI (rank-test)
 #   make tail             expected shortfall: how severe are the worst names?
@@ -59,7 +60,7 @@ endef
         sensitivity forest per-language-forest cross-engine length-check influence \
         power taxonomy recovery-threshold equivalence bootstrap-methods bayesian \
         quantile roc ks metric phonetic precision homogeneity context concentration profile \
-        hardest concordance replication hodges tail meta summary \
+        hardest concordance reliability replication hodges tail meta summary \
         validate check-summary validate-dataset claims figures
 
 setup:
@@ -150,6 +151,9 @@ concentration:
 concordance:
 	$(PYTHON) rank_concordance.py
 
+reliability:
+	$(PYTHON) measurement_reliability.py
+
 replication:
 	$(PYTHON) replication_holdout.py
 
@@ -212,6 +216,7 @@ figures:
 	$(PYTHON) error_profile.py --run outputs
 	$(PYTHON) hardest_names.py
 	$(PYTHON) rank_concordance.py
+	$(PYTHON) measurement_reliability.py
 	$(PYTHON) replication_holdout.py
 	$(PYTHON) hodges_lehmann.py
 	$(PYTHON) tail_severity.py

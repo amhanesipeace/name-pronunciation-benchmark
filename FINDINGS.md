@@ -397,6 +397,22 @@ group-level disparity is reproducible; the name-level ranking is only partly a
 property of the names (consistent with the I² ≈ 92% heterogeneity below;
 [`docs/rank_concordance.md`](docs/rank_concordance.md)).
 
+**Agreement on the *number*, not just the ranking (`measurement_reliability.py`).**
+Kendall's W asks whether the engines agree on the *order* of the names; the
+intraclass correlation asks the stricter question of whether they agree on the CER
+*value*. They do not: across the three isolated engines ICC(A,1) (absolute
+agreement) ≈ **0.05** and ICC(C,1) (consistency) ≈ **0.08** — both essentially
+zero. The two-way mean squares show why: the between-*engine* term (MSC ≈ 9.3)
+dwarfs the between-*name* term (MSR ≈ 0.2), because espeak and isolated MMS
+saturate the ASR metric and so sit on a different CER level from gTTS. The reading
+is a **guardrail, not a result**: the raw CER is engine-relative, not an absolute
+scale that can be averaged across engines — which is exactly why the study ranks
+each name *within* its engine (`hardest_names.py`) and pools the per-engine *gap*
+rather than the raw scores (`meta_analysis.py`). It is the magnitude-space
+companion of the moderate Kendall's W, and like it does **not** contradict the
+headline: the disparity is a within-engine contrast and holds on every engine
+([`docs/measurement_reliability.md`](docs/measurement_reliability.md)).
+
 ## Pooling the engines: one estimate, honest heterogeneity
 
 The per-name view above asks whether the *names* agree across systems; the
