@@ -30,6 +30,7 @@
 #   make phonetic         robustness: does the gap survive a Soundex phonetic match?
 #   make precision        how many names/group would pin the effect size down? (CI width vs n)
 #   make homogeneity      Kruskal-Wallis: are the 3 African languages poolable?
+#   make origin-variance  rank-ANOVA effect size: how much does origin explain?
 #   make context          does a carrier sentence narrow or close the gTTS gap?
 #   make concentration    Lorenz curve + Gini: how concentrated is the error?
 #   make concordance      Kendall's W: do the 3 engines agree on the name ranking?
@@ -59,7 +60,8 @@ endef
 .PHONY: setup gtts gtts-carrier espeak mms mms-carrier errors test all clean \
         sensitivity forest per-language-forest cross-engine length-check influence \
         power taxonomy recovery-threshold equivalence bootstrap-methods bayesian \
-        quantile roc ks metric phonetic precision homogeneity context concentration profile \
+        quantile roc ks metric phonetic precision homogeneity origin-variance \
+        context concentration profile \
         hardest concordance reliability replication hodges tail meta summary \
         validate check-summary validate-dataset claims figures
 
@@ -142,6 +144,9 @@ precision:
 homogeneity:
 	$(PYTHON) language_homogeneity.py
 
+origin-variance:
+	$(PYTHON) origin_variance.py
+
 context:
 	$(PYTHON) context_effect.py
 
@@ -207,6 +212,7 @@ figures:
 	$(PYTHON) phonetic_robustness.py
 	$(PYTHON) precision_analysis.py
 	$(PYTHON) language_homogeneity.py
+	$(PYTHON) origin_variance.py
 	$(PYTHON) context_effect.py
 	$(PYTHON) error_concentration.py
 	$(PYTHON) length_confound.py --run outputs

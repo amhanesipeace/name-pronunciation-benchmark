@@ -356,6 +356,55 @@ def kruskal_test(groups: dict[str, list[float]]) -> dict:
     return {"H": float(h), "p": float(p), "df": len(usable) - 1, "k": len(usable)}
 
 
+def kruskal_effect_size(groups: dict[str, list[float]]) -> dict:
+    """Kruskal-Wallis H plus its rank-based variance-explained effect sizes.
+
+    :func:`kruskal_test` reports the H *test* (is there any difference between the
+    groups?). This adds the *effect size* that goes with it — how much of the
+    variation in CER is explained by which group a name belongs to — the
+    rank-ANOVA analogue of R². Two standard conversions of H (Tomczak & Tomczak,
+    2014), both in [0, 1]:
+
+      - **epsilon-squared** ``ε² = H / (n − 1)`` — the proportion of the
+        rank-variance attributable to the grouping;
+      - **eta-squared(H)** ``η² = (H − k + 1) / (n − k)`` — the ANOVA-style
+        bias-adjusted version.
+
+    Unlike the two-group effect sizes the study leans on (Cliff's δ, probability of
+    superiority, the ROC-AUC), this is a *k-group omnibus* summary over English and
+    all three African languages at once, so it answers "how much does origin matter
+    overall?" rather than "how far apart are these two groups?". It is descriptive:
+    a large value says origin structures the error strongly, not that origin is the
+    *cause* (the length/orthography confound scripts probe that separately).
+
+    Returns ``{H, p, df, k, n, epsilon_sq, eta_sq}``; fewer than two usable groups
+    yields zeros.
+    """
+    base = kruskal_test(groups)
+    usable = {k: v for k, v in groups.items() if v}
+    n = sum(len(v) for v in usable.values())
+    k = len(usable)
+    if k < 2 or n <= k:
+        return {**base, "n": n, "epsilon_sq": 0.0, "eta_sq": 0.0}
+    h = base["H"]
+    eps = h / (n - 1)
+    eta = (h - k + 1) / (n - k)
+    return {**base, "n": n,
+            "epsilon_sq": max(0.0, min(1.0, eps)),
+            "eta_sq": max(0.0, min(1.0, eta))}
+
+
+def effect_size_label(eps: float) -> str:
+    """Conventional magnitude label for epsilon-squared / eta-squared."""
+    if eps < 0.01:
+        return "negligible"
+    if eps < 0.08:
+        return "small"
+    if eps < 0.26:
+        return "medium"
+    return "large"
+
+
 def ecdf(values: list[float], x: float) -> float:
     """Empirical CDF: the fraction of ``values`` at or below ``x``."""
     n = len(values)

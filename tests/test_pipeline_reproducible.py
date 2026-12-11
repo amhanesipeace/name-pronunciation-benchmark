@@ -371,6 +371,20 @@ def test_measurement_reliability_on_committed_engine_runs():
     assert ov["icc_c1"] >= ov["icc_a1"] - 1e-9
 
 
+def test_origin_variance_on_committed_scores():
+    import csv
+    from origin_variance import analyse
+    rows = list(csv.DictReader(open("outputs/scores.csv", encoding="utf-8")))
+    res = analyse(rows)
+    es = res["effect"]
+    assert es["k"] == 4 and es["n"] == 80       # english + 3 African languages
+    # Origin explains a large share of the rank-variance, and the omnibus test is
+    # highly significant.
+    assert es["p"] < 1e-4
+    assert es["epsilon_sq"] > 0.26 and res["label"] == "large"
+    assert 0.0 <= es["eta_sq"] <= 1.0
+
+
 def test_hardest_names_runs_on_committed_engine_runs():
     import hardest_names as hn
     for d in hn.DEFAULT_RUNS.values():

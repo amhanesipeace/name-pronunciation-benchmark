@@ -108,6 +108,22 @@ pairwise Cliff's δ is negligible (|δ| ≤ 0.08) — so collapsing them into on
 "African" group is justified rather than assumed (`language_homogeneity.py`,
 [docs/language_homogeneity.md](docs/language_homogeneity.md)).
 
+**How much of the error origin explains (`origin_variance.py`).** The pairwise
+effect sizes above all ask "how far apart are two groups?". The omnibus companion
+asks "how much does origin matter overall?" — a Kruskal-Wallis test over English
+and all three African languages at once (H ≈ 32, p ≈ 5e-7, n = 80, k = 4),
+converted to the rank-ANOVA variance-explained effect size ε² = H/(n−1) ≈ **0.41**
+(η² ≈ 0.38) — *large* by the conventional cutoffs. So name origin accounts for
+roughly 40% of the rank-variance in transcription error. Two honest caveats: it is
+**descriptive, not causal** (a large ε² says origin *structures* the error, not
+that it is the mechanism — spelling and length are probed separately, and a
+frequency/exposure mechanism remains untested), and part of it is the floor —
+English clusters at CER 0, so some between-group variance is the baseline doing its
+job, which is exactly what "English is handled, African names are not" looks like
+in a variance decomposition. This complements `language_homogeneity.py`, which runs
+Kruskal-Wallis only *within* the African languages to justify pooling
+([docs/origin_variance.md](docs/origin_variance.md)).
+
 **The shift estimate that matches the rank test (`hodges_lehmann.py`).** The
 headline pairs a Mann-Whitney U test with a *mean* gap, but the mean is pulled up
 by the skew. The **Hodges-Lehmann** estimate — the median of all African-minus-
