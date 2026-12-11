@@ -371,6 +371,23 @@ def test_measurement_reliability_on_committed_engine_runs():
     assert ov["icc_c1"] >= ov["icc_a1"] - 1e-9
 
 
+def test_multiplicity_on_committed_engine_runs():
+    import hardest_names as hn
+    from multiplicity import analyse
+    for d in hn.DEFAULT_RUNS.values():
+        if not (ROOT / d / "scores.csv").exists():
+            pytest.skip(f"committed run {d} not present")
+    runs = {e: hn.load_run(ROOT / d) for e, d in hn.DEFAULT_RUNS.items()}
+    res = analyse(runs)
+    assert res["m"] == 9                           # 3 engines x 3 languages
+    gtts = [t for t in res["tests"] if t["engine"] == "gtts"]
+    # Every gTTS language contrast survives the whole-family FDR correction.
+    assert len(gtts) == 3 and all(t["survives"] for t in gtts)
+    assert all(t["q"] < 0.001 for t in gtts)
+    # q-values are never below the raw p-values (a correction only inflates them).
+    assert all(t["q"] >= t["p"] - 1e-12 for t in res["tests"])
+
+
 def test_origin_variance_on_committed_scores():
     import csv
     from origin_variance import analyse

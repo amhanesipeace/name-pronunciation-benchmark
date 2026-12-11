@@ -863,6 +863,39 @@ def bayesian_gap_posterior(african: list[float], english: list[float], *,
     }
 
 
+def benjamini_hochberg(pvalues: list[float]) -> list[float]:
+    """Benjamini-Hochberg FDR-adjusted q-values, in the input order.
+
+    The study already applies a **Holm-Bonferroni** correction to the three
+    per-language tests *within one run* (:func:`per_language_vs_english`). Holm
+    controls the family-wise error rate — the chance of *any* false positive — which
+    is the right, strict target for a small family. But once disparity tests are
+    reported across *every* engine and condition, the natural question a reviewer
+    asks is the false-*discovery* rate: of the comparisons called significant, what
+    fraction are expected to be false? That is what Benjamini-Hochberg (1995)
+    controls, and it is the standard choice for a large family of findings.
+
+    Procedure: sort the ``m`` p-values ascending; the raw adjustment of the ``i``-th
+    smallest (1-indexed) is ``p·m/i``; then enforce monotonicity from the largest
+    down (``q_(i) = min(q_(i), q_(i+1))``) and clamp to 1. Rejecting every hypothesis
+    whose ``q`` is at or below ``alpha`` controls the FDR at ``alpha``. Returns the
+    q-values aligned to the original ``pvalues`` order; an empty input returns ``[]``.
+    """
+    m = len(pvalues)
+    if m == 0:
+        return []
+    order = sorted(range(m), key=lambda i: pvalues[i])
+    q = [0.0] * m
+    prev = 1.0
+    for rank in range(m - 1, -1, -1):          # largest p first (step-up)
+        i = order[rank]
+        val = min(prev, pvalues[i] * m / (rank + 1))
+        val = min(1.0, val)
+        q[i] = val
+        prev = val
+    return q
+
+
 def per_language_vs_english(rows: list[dict], *, ci: bool = True,
                             **boot_kw) -> list[dict]:
     """Each African language vs English, with Holm-Bonferroni corrected p.

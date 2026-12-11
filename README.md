@@ -55,6 +55,7 @@ name-pronunciation-benchmark/
   validate_scores.py    integrity-check the committed score tables (schema + invariants)
   validate_dataset.py   integrity-check the name dataset (data/names*.csv)
   claims_audit.py       verify the numbers quoted in the prose match the scores
+  multiplicity.py       BH false-discovery-rate across the whole family of engine×language tests
   equivalence.py        TOST: is a non-significant gap actually evidence of fairness?
   bootstrap_methods.py  robustness: are the reported CIs an artefact of the method? (BCa)
   hodges_lehmann.py     the rank-test shift estimate + distribution-free CI

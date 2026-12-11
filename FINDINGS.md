@@ -99,6 +99,19 @@ Yoruba δ=+0.89, Igbo δ=+0.84, Hausa δ=+0.74, all significant after
 Holm-Bonferroni correction. The bias is broad, not one outlier language
 (`per_language_forest.py`):
 
+> **Correcting for the *whole* family, not one run (`multiplicity.py`).** The
+> Holm correction above controls the family-wise error rate for gTTS's three
+> contrasts. Widening the family to every per-language test across all three
+> engines — nine one-sided Mann-Whitney tests — and controlling the false
+> discovery rate with Benjamini-Hochberg, **all three gTTS contrasts survive at
+> FDR 5%** (q ≈ 1e-5–1e-6). On espeak only Igbo clears the bar and on MMS none
+> do, but that is a power effect, not a reversal: both engines saturate the
+> metric (poor English baselines), so the within-engine contrast is weak there by
+> construction — the same I² ≈ 92% heterogeneity the meta-analysis reports.
+> Even under the strict whole-family correction the disparities on the
+> discriminating engine are not a multiple-comparisons artefact
+> ([docs/multiplicity.md](docs/multiplicity.md)).
+
 ![Per-language gap vs English (gTTS, isolated): Yoruba, Igbo and Hausa each with
 Cliff's δ and a 95% bootstrap CI clear of zero.](docs/per_language_forest.png)
 
