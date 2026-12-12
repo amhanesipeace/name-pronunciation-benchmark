@@ -638,6 +638,67 @@ def prediction_interval(values: list[float], *, coverage: float = 0.90) -> dict:
             "achieved": (u - l) / (n + 1), "n": n, "exact": exact}
 
 
+def margin_decomposition(worse: list[tuple[float, bool]],
+                         better: list[tuple[float, bool]]) -> dict:
+    """Split the mean-CER gap into a frequency margin and a severity margin.
+
+    The study reports two separate harms: African names are *recovered* far less
+    often (`recovery_threshold.py`), and when they fail they fail *severely*
+    (`tail_severity.py`). This ties them into one identity. Writing each group's mean
+    CER as ``mean = p·c_fail + (1 − p)·c_ok`` — the failure rate ``p`` times the mean
+    CER among failures ``c_fail``, plus the recovered remainder — the gap splits into:
+
+      - an **ok channel** ``(1−p_w)·c_ok_w − (1−p_b)·c_ok_b`` — differences *among
+        recovered* names (tiny: recovered means are near zero), and
+      - a **fail channel** ``p_w·c_fail_w − p_b·c_fail_b``, which further splits by a
+        symmetric (Shapley) decomposition into an **extensive** margin
+        ``(p_w − p_b)·(c_fail_w + c_fail_b)/2`` (names fail *more often*) and an
+        **intensive** margin ``(c_fail_w − c_fail_b)·(p_w + p_b)/2`` (failures are
+        *worse*). The two sum to the fail channel exactly.
+
+    Each input is a list of ``(cer, recovered)`` pairs. Returns per-group ``p``,
+    ``c_fail``, ``c_ok``, ``mean`` under ``worse``/``better``, plus ``gap``,
+    ``fail_channel``, ``ok_channel``, ``extensive``, ``intensive``, ``residual``
+    (gap − the channels, ~0 by construction) and ``shares`` of the gap.
+
+    Caveat the caller should surface: when the reference group essentially never
+    fails (``p_b ≈ 0``, ``c_fail_b ≈ 0``, as English does here) the extensive/
+    intensive split is degenerate — the symmetric rule then halves the fail channel
+    by construction, so the honest reading is *both margins are engaged*, not an
+    empirical 50/50.
+    """
+    def summarise(pairs):
+        n = len(pairs)
+        fails = [c for c, rec in pairs if not rec]
+        oks = [c for c, rec in pairs if rec]
+        return {
+            "n": n,
+            "p": len(fails) / n if n else 0.0,
+            "c_fail": mean(fails) if fails else 0.0,
+            "c_ok": mean(oks) if oks else 0.0,
+            "mean": mean([c for c, _ in pairs]) if n else 0.0,
+        }
+
+    w, b = summarise(worse), summarise(better)
+    gap = w["mean"] - b["mean"]
+    fail_channel = w["p"] * w["c_fail"] - b["p"] * b["c_fail"]
+    ok_channel = (1 - w["p"]) * w["c_ok"] - (1 - b["p"]) * b["c_ok"]
+    extensive = (w["p"] - b["p"]) * (w["c_fail"] + b["c_fail"]) / 2
+    intensive = (w["c_fail"] - b["c_fail"]) * (w["p"] + b["p"]) / 2
+    residual = gap - fail_channel - ok_channel
+
+    def share(x):
+        return x / gap if gap else 0.0
+
+    return {
+        "worse": w, "better": b, "gap": gap,
+        "fail_channel": fail_channel, "ok_channel": ok_channel,
+        "extensive": extensive, "intensive": intensive, "residual": residual,
+        "shares": {"fail_channel": share(fail_channel), "ok_channel": share(ok_channel),
+                   "extensive": share(extensive), "intensive": share(intensive)},
+    }
+
+
 def _bca_endpoints(fn, pools: list[list[float]], point: float,
                    boot_sorted: list[float], alpha: float) -> tuple[float, float] | None:
     """Bias-corrected and accelerated (BCa) percentile endpoints.

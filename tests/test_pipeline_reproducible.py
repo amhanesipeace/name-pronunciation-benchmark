@@ -371,6 +371,21 @@ def test_measurement_reliability_on_committed_engine_runs():
     assert ov["icc_c1"] >= ov["icc_a1"] - 1e-9
 
 
+def test_gap_decomposition_on_committed_scores():
+    import csv
+    from gap_decomposition import analyse
+    rows = list(csv.DictReader(open("outputs/scores.csv", encoding="utf-8")))
+    res = analyse(rows)
+    assert res["worse"]["n"] == 60 and res["better"]["n"] == 20
+    # English essentially never fails; nearly all the gap is the fail channel.
+    assert res["better"]["p"] < 0.05
+    assert res["shares"]["fail_channel"] > 0.9
+    # Both margins engaged: African fails often and those failures are severe.
+    assert res["worse"]["p"] > 0.5 and res["worse"]["c_fail"] > 0.3
+    # The channels reconstruct the gap.
+    assert res["residual"] == pytest.approx(0.0, abs=1e-9)
+
+
 def test_stochastic_dominance_on_committed_scores():
     import csv
     from stochastic_dominance import analyse

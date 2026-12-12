@@ -41,6 +41,7 @@
 #   make replication      does the gap hold on the 40 held-out extended-set names?
 #   make hodges           Hodges-Lehmann shift + distribution-free CI (rank-test)
 #   make tail             expected shortfall: how severe are the worst names?
+#   make decompose        margin split: is the gap more names failing, or failing worse?
 #   make errors           qualitative error tables from the gTTS run
 #   make figures          regenerate EVERY committed figure/report from the
 #                         committed scores (no TTS/ASR stack; skips sensitivity)
@@ -65,7 +66,7 @@ endef
         power taxonomy recovery-threshold equivalence multiplicity bootstrap-methods bayesian \
         quantile roc ks dominance metric phonetic precision homogeneity origin-variance \
         context concentration profile \
-        hardest concordance reliability replication hodges tail predictive-range meta summary \
+        hardest concordance reliability replication hodges tail decompose predictive-range meta summary \
         validate check-summary validate-dataset claims figures
 
 setup:
@@ -177,6 +178,9 @@ hodges:
 tail:
 	$(PYTHON) tail_severity.py
 
+decompose:
+	$(PYTHON) gap_decomposition.py
+
 predictive-range:
 	$(PYTHON) predictive_range.py
 
@@ -240,6 +244,7 @@ figures:
 	$(PYTHON) replication_holdout.py
 	$(PYTHON) hodges_lehmann.py
 	$(PYTHON) tail_severity.py
+	$(PYTHON) gap_decomposition.py
 	$(PYTHON) predictive_range.py
 	$(PYTHON) meta_analysis.py
 	$(PYTHON) results_summary.py

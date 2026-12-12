@@ -63,6 +63,7 @@ name-pronunciation-benchmark/
   quantile_gap.py       quantile treatment effect: where in the distribution the gap sits
   predictive_range.py   prediction interval: what CER to expect for the next unseen name
   tail_severity.py      expected shortfall: how bad are the worst names?
+  gap_decomposition.py  margin split: is the gap more names failing, or failing worse?
   roc_origin.py         ROC/AUC of CER as an origin classifier + Youden-optimal cutoff
   ecdf_ks.py            Kolmogorov-Smirnov test + ECDF plot of the two CER distributions
   stochastic_dominance.py first-order dominance: is African CER worse at every threshold?

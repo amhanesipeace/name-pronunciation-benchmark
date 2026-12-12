@@ -189,6 +189,19 @@ enormous *predictive spread* — no individual African name can be promised a us
 result, so a system that is "fine on average" can still fail catastrophically on
 the next name ([docs/predictive_range.md](docs/predictive_range.md)).
 
+**More names failing, or failures being worse? (`gap_decomposition.py`).** The
+recovery-rate and tail-severity findings are two faces of one identity. Writing each
+group's mean CER as `p·c_fail + (1 − p)·c_ok`, the mean gap (≈ 0.363) is **≈ 97% the
+fail channel** (≈ 0.353) — the difference among *recovered* names is negligible,
+both groups scoring near zero there. Within that channel both margins are large:
+African names fail far more often (≈ 72% vs **0%** for English) *and* those failures
+are severe (mean CER among failures ≈ 0.49). Reported honestly as **not** a tidy
+50/50 split: English essentially never enters the failure regime, so the symmetric
+extensive/intensive rule halves the fail channel by construction — the defensible
+statement is that *both* margins are engaged, the harm being simultaneously that
+more African names fail and that the failures are catastrophic
+([docs/gap_decomposition.md](docs/gap_decomposition.md)).
+
 **How concentrated the error is (`error_concentration.py`).** The same per-name
 CER, read through the standard inequality tools — a **Lorenz curve** and its
 summary the **Gini coefficient** — becomes a distribution of harm: who bears the
