@@ -371,6 +371,20 @@ def test_measurement_reliability_on_committed_engine_runs():
     assert ov["icc_c1"] >= ov["icc_a1"] - 1e-9
 
 
+def test_standardized_effect_on_committed_scores():
+    import csv
+    from standardized_effect import analyse
+    rows = list(csv.DictReader(open("outputs/scores.csv", encoding="utf-8")))
+    res = analyse(rows)
+    g = res["g_ci"]
+    assert res["n_african"] == 60 and res["n_english"] == 20
+    # Hedges' g is very large and its CI stays well above zero, agreeing with delta.
+    assert g["g"] > 0.8 and g["lo"] > 0
+    assert res["cliffs_delta"] > 0.7
+    # The near-constant English arm: its SD is far below the African SD.
+    assert res["sd_english"] < res["sd_african"] / 5
+
+
 def test_fairness_metrics_on_committed_scores():
     import csv
     from fairness_metrics import analyse

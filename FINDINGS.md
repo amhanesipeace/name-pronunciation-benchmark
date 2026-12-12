@@ -76,6 +76,16 @@ reported with a **95% bootstrap confidence interval** (see
 exactly the saturated isolated-word runs flagged below — the uncertainty
 quantification independently confirms which gaps are real.
 
+**A cross-walk for readers from the parametric tradition (`standardized_effect.py`).**
+The rank-based effect sizes are primary, but much of the bias literature reports a
+standardized mean difference, so the repo also provides **Hedges' g** (the
+small-sample-corrected Cohen's d) purely for comparability: on the gTTS run g ≈
+**1.25** (95% CI ≈ [0.71, 1.79]), a *very large* effect that agrees with Cliff's δ
+(+0.82). Stated with its caveat, not buried: English CER barely varies (SD ≈ 0.02)
+while African CER spreads widely (SD ≈ 0.33), so the equal-variance assumption behind
+*d* does not hold and g is read loosely — which is exactly why the non-parametric
+estimates stay primary ([`docs/standardized_effect.md`](docs/standardized_effect.md)).
+
 **Why back-transcription:** if a TTS mispronounces a name, an English recognizer
 cannot recover it. It needs no human ground truth. **Its limitation** (central to
 these findings): it conflates *pronunciation quality* with *how ASR-friendly the

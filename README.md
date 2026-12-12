@@ -69,6 +69,7 @@ name-pronunciation-benchmark/
   stochastic_dominance.py first-order dominance: is African CER worse at every threshold?
   metric_robustness.py  robustness check: does the gap survive Jaro-Winkler, not just CER?
   phonetic_robustness.py robustness check: does the gap survive a Soundex phonetic match?
+  standardized_effect.py cross-walk: Hedges' g standardized mean difference (parametric)
   length_confound.py    robustness check: is the gap just a name-length effect?
   orthography_confound.py robustness check: is the gap just exotic spelling?
   influence.py          robustness check: is the gap driven by one language/name?

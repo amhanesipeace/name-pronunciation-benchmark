@@ -52,6 +52,59 @@ def effect_label(delta: float) -> str:
     return "large"
 
 
+def hedges_g(a: list[float], b: list[float]) -> float:
+    """Hedges' g — the small-sample-corrected standardized mean difference.
+
+    The study's primary effect sizes are deliberately *non-parametric* (Cliff's δ,
+    probability of superiority) because CER is skewed and the English arm is nearly
+    constant at 0. Hedges' g is provided only as a **cross-walk to the wider bias
+    literature**, which routinely reports a standardized mean difference (Cohen's d /
+    Hedges' g): ``d = (mean_a − mean_b) / s_pooled`` with the pooled SD, times the
+    bias correction ``J = 1 − 3/(4(n_a+n_b)−9)`` that removes d's small-sample
+    inflation. Returns 0.0 when the pooled SD is 0 or a group has < 2 values.
+
+    Read it with the caveat the caller should state: when one group is near-constant
+    (English SD ≈ 0 here) the pooled SD is dominated by the other arm and the equal-
+    variance assumption behind d does not hold, so g is interpreted loosely — the
+    rank-based estimates remain primary.
+    """
+    na, nb = len(a), len(b)
+    if na < 2 or nb < 2:
+        return 0.0
+    sa, sb = stdev(a), stdev(b)
+    pooled = math.sqrt(((na - 1) * sa ** 2 + (nb - 1) * sb ** 2) / (na + nb - 2))
+    if pooled <= 0:
+        return 0.0
+    d = (mean(a) - mean(b)) / pooled
+    j = 1 - 3 / (4 * (na + nb) - 9)
+    return d * j
+
+
+def hedges_g_ci(a: list[float], b: list[float], *, confidence: float = 0.95) -> dict:
+    """Hedges' g with a large-sample confidence interval.
+
+    The interval uses the standard approximate variance of Cohen's d,
+    ``SE(d) = sqrt((n_a+n_b)/(n_a·n_b) + d²/(2(n_a+n_b)))``, scaled by the same bias
+    correction ``J`` as :func:`hedges_g`. Returns ``{g, d, pooled_sd, lo, hi,
+    confidence, n_a, n_b}``; a degenerate input (``g`` = 0) yields a zero-width
+    interval.
+    """
+    na, nb = len(a), len(b)
+    g = hedges_g(a, b)
+    if g == 0.0 or na < 2 or nb < 2:
+        return {"g": g, "d": 0.0, "pooled_sd": 0.0, "lo": g, "hi": g,
+                "confidence": confidence, "n_a": na, "n_b": nb}
+    sa, sb = stdev(a), stdev(b)
+    pooled = math.sqrt(((na - 1) * sa ** 2 + (nb - 1) * sb ** 2) / (na + nb - 2))
+    d = (mean(a) - mean(b)) / pooled
+    j = 1 - 3 / (4 * (na + nb) - 9)
+    se_d = math.sqrt((na + nb) / (na * nb) + d ** 2 / (2 * (na + nb)))
+    z = _NORMAL.inv_cdf(1 - (1 - confidence) / 2)
+    return {"g": g, "d": d, "pooled_sd": pooled,
+            "lo": j * (d - z * se_d), "hi": j * (d + z * se_d),
+            "confidence": confidence, "n_a": na, "n_b": nb}
+
+
 def wilson_ci(successes: int, n: int, *, z: float = 1.96) -> dict:
     """Wilson score confidence interval for a binomial proportion.
 
