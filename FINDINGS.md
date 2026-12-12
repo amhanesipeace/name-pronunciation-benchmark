@@ -228,6 +228,18 @@ with the gap widest at CER ≈ 0.11.
 immediately while the African curve climbs slowly, the maximum gap D = 0.82 marked
 at CER ≈ 0.11.](docs/ecdf_ks.png)
 
+**Worse at *every* threshold, not just on average (`stochastic_dominance.py`).**
+The KS test shows the CDFs differ *somewhere*; the stronger statement is that
+African CER **first-order stochastically dominates** English — its CDF lies on or
+below English's at every point, so there is no crossing. On the committed gTTS run
+the maximum violation `max(F_African − F_English)` is **0.000** (sup CDF gap ≈ 0.82
+at a low CER). This generalises the recovery-threshold robustness check below from a
+*grid* of cutoffs to **all** of them: whatever CER defines "mispronounced", the
+African group has at least as high a failure rate, and every increasing-in-error
+summary — recovery rate, any quantile, any tail measure — ranks the groups the same
+way. The ordering is uniform, not merely average (weak dominance, one engine's
+run; [`docs/stochastic_dominance.md`](docs/stochastic_dominance.md)).
+
 ## What it actually sounds like (gTTS, isolated)
 
 The numbers show *that* there's bias; these show *what it sounds like*. English

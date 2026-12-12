@@ -28,6 +28,7 @@
 #   make predictive-range prediction interval: CER to expect for the next unseen name
 #   make roc              ROC/AUC of CER as an origin classifier + Youden cutoff
 #   make ks               Kolmogorov-Smirnov test + ECDF plot of the two distributions
+#   make dominance        first-order stochastic dominance: worse at every threshold?
 #   make metric           robustness: does the gap survive a different string metric? (Jaro-Winkler)
 #   make phonetic         robustness: does the gap survive a Soundex phonetic match?
 #   make precision        how many names/group would pin the effect size down? (CI width vs n)
@@ -62,7 +63,7 @@ endef
 .PHONY: setup gtts gtts-carrier espeak mms mms-carrier errors test all clean \
         sensitivity forest per-language-forest cross-engine length-check influence \
         power taxonomy recovery-threshold equivalence multiplicity bootstrap-methods bayesian \
-        quantile roc ks metric phonetic precision homogeneity origin-variance \
+        quantile roc ks dominance metric phonetic precision homogeneity origin-variance \
         context concentration profile \
         hardest concordance reliability replication hodges tail predictive-range meta summary \
         validate check-summary validate-dataset claims figures
@@ -136,6 +137,9 @@ roc:
 
 ks:
 	$(PYTHON) ecdf_ks.py
+
+dominance:
+	$(PYTHON) stochastic_dominance.py
 
 metric:
 	$(PYTHON) metric_robustness.py
@@ -217,6 +221,7 @@ figures:
 	$(PYTHON) quantile_gap.py
 	$(PYTHON) roc_origin.py
 	$(PYTHON) ecdf_ks.py
+	$(PYTHON) stochastic_dominance.py
 	$(PYTHON) metric_robustness.py
 	$(PYTHON) phonetic_robustness.py
 	$(PYTHON) precision_analysis.py

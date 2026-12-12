@@ -371,6 +371,19 @@ def test_measurement_reliability_on_committed_engine_runs():
     assert ov["icc_c1"] >= ov["icc_a1"] - 1e-9
 
 
+def test_stochastic_dominance_on_committed_scores():
+    import csv
+    from stochastic_dominance import analyse
+    rows = list(csv.DictReader(open("outputs/scores.csv", encoding="utf-8")))
+    res = analyse(rows)
+    d = res["dominance"]
+    assert res["n_african"] == 60 and res["n_english"] == 20
+    # African CER first-order stochastically dominates English: no crossing, and a
+    # large sup CDF gap.
+    assert d["dominates"] and d["max_violation"] <= 1e-9
+    assert d["sup_gap"] > 0.7
+
+
 def test_predictive_range_on_committed_scores():
     import csv
     from predictive_range import analyse

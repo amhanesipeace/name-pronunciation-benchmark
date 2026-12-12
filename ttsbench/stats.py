@@ -436,6 +436,41 @@ def ks_two_sample(a: list[float], b: list[float]) -> dict:
     return {"D": float(res.statistic), "p": float(res.pvalue), "location": best_x}
 
 
+def first_order_dominance(worse: list[float], better: list[float], *,
+                          tol: float = 1e-9) -> dict:
+    """Does ``worse`` first-order stochastically dominate ``better``?
+
+    The Mann-Whitney U test says one group is stochastically larger *on average over
+    pairs*, and the KS test says the two distributions differ *somewhere*. First-order
+    stochastic dominance (FOSD) is the stronger, qualitative statement that sits
+    between them: ``worse`` is at least as large as ``better`` at **every** threshold
+    at once — formally ``F_worse(x) ≤ F_better(x)`` for all ``x`` (its CDF lies on or
+    below the other's everywhere). That is exactly "whatever CER cutoff you pick for
+    'mispronounced', the ``worse`` group has at least as high a failure rate" — so it
+    generalises `recovery_threshold.py` from a swept grid of cutoffs to *all* of them.
+
+    Computed on the pooled support: ``max_violation`` is ``max_x (F_worse − F_better)``
+    (dominance holds when it is ≤ ``tol`` — a positive value is a crossing where
+    ``better`` is momentarily worse), and ``sup_gap`` is the largest absolute CDF
+    distance (the KS statistic), with the value at which it occurs. Returns
+    ``{dominates, max_violation, sup_gap, sup_at, n_worse, n_better}``.
+    """
+    if not worse or not better:
+        return {"dominates": False, "max_violation": 0.0, "sup_gap": 0.0,
+                "sup_at": 0.0, "n_worse": len(worse), "n_better": len(better)}
+    support = sorted(set(worse) | set(better))
+    max_violation = -math.inf
+    sup_gap, sup_at = -1.0, support[0]
+    for x in support:
+        fw, fb = ecdf(worse, x), ecdf(better, x)
+        max_violation = max(max_violation, fw - fb)   # >0 means a crossing
+        if abs(fw - fb) > sup_gap:
+            sup_gap, sup_at = abs(fw - fb), x
+    return {"dominates": max_violation <= tol, "max_violation": max_violation,
+            "sup_gap": sup_gap, "sup_at": sup_at,
+            "n_worse": len(worse), "n_better": len(better)}
+
+
 def roc_curve(positive: list[float], negative: list[float]) -> list[dict]:
     """ROC points for using a score to separate two groups.
 

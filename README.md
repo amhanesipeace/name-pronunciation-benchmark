@@ -65,6 +65,7 @@ name-pronunciation-benchmark/
   tail_severity.py      expected shortfall: how bad are the worst names?
   roc_origin.py         ROC/AUC of CER as an origin classifier + Youden-optimal cutoff
   ecdf_ks.py            Kolmogorov-Smirnov test + ECDF plot of the two CER distributions
+  stochastic_dominance.py first-order dominance: is African CER worse at every threshold?
   metric_robustness.py  robustness check: does the gap survive Jaro-Winkler, not just CER?
   phonetic_robustness.py robustness check: does the gap survive a Soundex phonetic match?
   length_confound.py    robustness check: is the gap just a name-length effect?
