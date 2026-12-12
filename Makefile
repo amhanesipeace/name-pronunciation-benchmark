@@ -20,6 +20,7 @@
 #   make power            how small a sample could still detect the gap?
 #   make taxonomy         how names fail: recovered / English-sub / garbled
 #   make recovery-threshold  robustness: does the recovery gap survive the CER cutoff?
+#   make fairness         recovery gap as disparate impact + four-fifths + parity
 #   make multiplicity     BH false-discovery-rate across all engine×language tests
 #   make equivalence      TOST: is a non-significant gap actually evidence of fairness?
 #   make bootstrap-methods are the reported CIs robust to the bootstrap method (BCa)?
@@ -63,7 +64,7 @@ endef
 
 .PHONY: setup gtts gtts-carrier espeak mms mms-carrier errors test all clean \
         sensitivity forest per-language-forest cross-engine length-check influence \
-        power taxonomy recovery-threshold equivalence multiplicity bootstrap-methods bayesian \
+        power taxonomy recovery-threshold fairness equivalence multiplicity bootstrap-methods bayesian \
         quantile roc ks dominance metric phonetic precision homogeneity origin-variance \
         context concentration profile \
         hardest concordance reliability replication hodges tail decompose predictive-range meta summary \
@@ -117,6 +118,9 @@ taxonomy:
 
 recovery-threshold:
 	$(PYTHON) recovery_threshold.py --run outputs
+
+fairness:
+	$(PYTHON) fairness_metrics.py
 
 multiplicity:
 	$(PYTHON) multiplicity.py
@@ -218,6 +222,7 @@ figures:
 	$(PYTHON) cross_engine.py --run-a outputs_gtts_carrier --run-b outputs_mms_carrier
 	$(PYTHON) error_taxonomy.py --run outputs
 	$(PYTHON) recovery_threshold.py --run outputs
+	$(PYTHON) fairness_metrics.py
 	$(PYTHON) equivalence.py
 	$(PYTHON) multiplicity.py
 	$(PYTHON) bootstrap_methods.py

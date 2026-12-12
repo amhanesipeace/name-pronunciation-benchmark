@@ -105,6 +105,53 @@ def proportion_diff_ci(s1: int, n1: int, s2: int, n2: int, *,
             "n1": n1, "n2": n2}
 
 
+def disparate_impact(s_prot: int, n_prot: int, s_ref: int, n_ref: int, *,
+                     z: float = 1.96, four_fifths: float = 0.8) -> dict:
+    """Disparate-impact ratio of a favourable-outcome rate, with the four-fifths rule.
+
+    The recovery gap can be read through the standard algorithmic-fairness / US-EEOC
+    lens. With "recovered" as the favourable outcome, the **disparate-impact ratio**
+    is the protected group's recovery rate divided by the reference group's,
+    ``R_prot / R_ref`` — the *ratio* of selection rates, a different object from the
+    absolute difference that :func:`proportion_diff_ci` already reports. The
+    **four-fifths rule** flags adverse impact when that ratio falls below 0.8.
+
+    A confidence interval comes from the Katz log method: ``SE(log DI) =
+    sqrt((1−R_prot)/(R_prot·n_prot) + (1−R_ref)/(R_ref·n_ref))`` and
+    ``exp(log DI ± z·SE)``. When the reference rate is 1.0 (the reference group is
+    never failed, as English is here) its variance term is zero and the interval is
+    driven by the protected group's uncertainty alone — honest, but the caller should
+    note the reference sits at the 100% ceiling.
+
+    Returns ``{di, adverse_impact, four_fifths, r_prot, r_ref, lo, hi, n_prot,
+    n_ref}``; degenerate rates (protected rate 0, or reference rate 0) yield a
+    ``di`` of 0.0 or ``inf`` with a ``None`` interval.
+    """
+    if n_prot <= 0 or n_ref <= 0:
+        return {"di": 0.0, "adverse_impact": False, "four_fifths": four_fifths,
+                "r_prot": 0.0, "r_ref": 0.0, "lo": None, "hi": None,
+                "n_prot": n_prot, "n_ref": n_ref}
+    r_prot, r_ref = s_prot / n_prot, s_ref / n_ref
+    if r_ref <= 0:
+        di = math.inf
+    elif r_prot <= 0:
+        di = 0.0
+    else:
+        di = r_prot / r_ref
+    lo = hi = None
+    if 0 < r_prot < 1 or (r_prot == 1):          # protected term estimable
+        if r_ref > 0 and math.isfinite(di) and di > 0:
+            var_prot = (1 - r_prot) / (r_prot * n_prot) if r_prot > 0 else math.inf
+            var_ref = (1 - r_ref) / (r_ref * n_ref) if r_ref > 0 else math.inf
+            if math.isfinite(var_prot) and math.isfinite(var_ref):
+                se = math.sqrt(var_prot + var_ref)
+                lo = di * math.exp(-z * se)
+                hi = di * math.exp(z * se)
+    return {"di": di, "adverse_impact": math.isfinite(di) and di < four_fifths,
+            "four_fifths": four_fifths, "r_prot": r_prot, "r_ref": r_ref,
+            "lo": lo, "hi": hi, "n_prot": n_prot, "n_ref": n_ref}
+
+
 def probability_of_superiority(a: list[float], b: list[float]) -> float:
     """P(a randomly drawn value from ``a`` exceeds one from ``b``), ties at 0.5.
 

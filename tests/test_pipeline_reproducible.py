@@ -371,6 +371,20 @@ def test_measurement_reliability_on_committed_engine_runs():
     assert ov["icc_c1"] >= ov["icc_a1"] - 1e-9
 
 
+def test_fairness_metrics_on_committed_scores():
+    import csv
+    from fairness_metrics import analyse
+    rows = list(csv.DictReader(open("outputs/scores.csv", encoding="utf-8")))
+    res = analyse(rows)
+    di = res["di"]
+    assert res["e_n"] == 20 and res["a_n"] == 60
+    # English recovers everything; African far less -> flagrant adverse impact.
+    assert di["r_ref"] == pytest.approx(1.0)
+    assert di["di"] < 0.8 and di["adverse_impact"]
+    assert di["hi"] < 0.8                           # whole CI below four-fifths
+    assert res["spd"]["diff"] < -0.5 and res["spd"]["hi"] < 0
+
+
 def test_gap_decomposition_on_committed_scores():
     import csv
     from gap_decomposition import analyse

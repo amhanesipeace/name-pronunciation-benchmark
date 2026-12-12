@@ -296,6 +296,17 @@ recovered, 22% replaced by English words, 50% garbled](docs/error_taxonomy.png)
   narrows as the bar is loosened but its Newcombe 95% CI excludes zero at every
   cutoff — the weakest, at 0.40, is still a 37-point gap (CI [17, 49]). See
   [`docs/recovery_threshold.md`](docs/recovery_threshold.md).
+- **In algorithmic-fairness terms (`fairness_metrics.py`).** The same recovery
+  outcome read through the standard ML/EEOC vocabulary: the statistical parity
+  difference is the −72-point gap above, and the **disparate-impact ratio** — the
+  *ratio* of recovery rates, African ÷ English — is **≈ 0.28 (95% CI [0.19, 0.42])**,
+  far below the **0.8** four-fifths threshold, a flagrant adverse impact by the
+  standard screening rule, with the whole interval below 0.8. Two honest caveats: the
+  four-fifths rule is a *screening heuristic* (from US employment law), not a legal
+  finding or a claim of intent — the explanation here is a grapheme-to-phoneme
+  modelling gap; and English sits at the 100% recovery ceiling, so the DI interval is
+  driven by the African group's uncertainty
+  ([`docs/fairness_metrics.md`](docs/fairness_metrics.md)).
 - Of the African names that were *not* recovered, **at least 30%** were replaced
   by ordinary English words/phrases (*Adebayo* → "At a bail", *Folake* → "For
   Locker", *Olumide* → "All you might", *Segun* → "second") rather than a novel
