@@ -517,6 +517,22 @@ def test_information_gain_on_committed_scores():
     assert res["breakdown"]["english"].get("recovered") == 20
 
 
+def test_recovery_agreement_on_committed_engine_runs():
+    import hardest_names as hn
+    from recovery_agreement import analyse
+    for d in hn.DEFAULT_RUNS.values():
+        if not (ROOT / d / "scores.csv").exists():
+            pytest.skip(f"committed run {d} not present")
+    runs = {e: hn.load_run(ROOT / d) for e, d in hn.DEFAULT_RUNS.items()}
+    res = analyse(runs)
+    assert res["all"]["k"] == 3 and res["n_all"] == 80
+    # Engines agree on the recovery label no better than chance (engine-relative
+    # labels), corroborating the near-zero ICC by a categorical route.
+    assert abs(res["all"]["kappa"]) < 0.2
+    # Recovery base rates differ sharply across engines (gtts recovers far more).
+    assert res["recovery_rates"]["gtts"] > res["recovery_rates"]["mms"]
+
+
 def test_hardest_names_runs_on_committed_engine_runs():
     import hardest_names as hn
     for d in hn.DEFAULT_RUNS.values():

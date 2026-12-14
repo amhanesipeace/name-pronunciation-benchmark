@@ -1184,6 +1184,56 @@ def per_language_vs_english(rows: list[dict], *, ci: bool = True,
     return results
 
 
+def fleiss_kappa(subjects: list[list[int]]) -> dict:
+    """Fleiss' kappa: categorical agreement among a fixed number of raters.
+
+    `intraclass_correlation` asks whether the engines agree on the CER **number**
+    (a continuous reliability coefficient); this asks the categorical counterpart —
+    do they agree on the discrete **label** each name gets (here: recovered vs not),
+    beyond what chance predicts? Fleiss' kappa is the standard coefficient when every
+    subject is rated by the same number of raters ``k`` and ratings are nominal.
+
+    ``subjects`` is a list of per-subject category-count vectors, each summing to the
+    same ``k`` (e.g. ``[2, 1]`` = two raters said "recovered", one said "not"). With
+    ``N`` subjects and category totals ``n_j``:
+
+      - per-subject agreement ``P_i = (Σ_j n_ij² − k) / (k(k−1))``;
+      - observed agreement ``P̄ = mean(P_i)``;
+      - chance agreement ``P_e = Σ_j p_j²`` with ``p_j = (Σ_i n_ij)/(N·k)``;
+      - ``κ = (P̄ − P_e) / (1 − P_e)``.
+
+    Returns ``{kappa, p_observed, p_expected, n, k, categories}``. **Caveat (the
+    kappa prevalence paradox):** when one category is very rare, ``P_e`` is pushed
+    near ``P̄`` even though raw agreement is high, so κ can be ~0 or slightly negative
+    while raters in fact agree most of the time — κ measures agreement *beyond chance*,
+    not raw agreement, and must be read with ``p_observed`` alongside it. Degenerate
+    input (fewer than two subjects, ``k < 2``, or ``P_e = 1``) returns ``kappa`` 0.0.
+    """
+    N = len(subjects)
+    out = {"kappa": 0.0, "p_observed": 0.0, "p_expected": 0.0, "n": N,
+           "k": 0, "categories": 0}
+    if N < 1:
+        return out
+    k = sum(subjects[0])
+    out["k"] = k
+    out["categories"] = len(subjects[0])
+    if N < 2 or k < 2:
+        return out
+    cat = len(subjects[0])
+    col_tot = [0] * cat
+    p_is = []
+    for s in subjects:
+        col_tot = [t + v for t, v in zip(col_tot, s)]
+        p_is.append((sum(v * v for v in s) - k) / (k * (k - 1)))
+    p_obs = mean(p_is)
+    p_j = [t / (N * k) for t in col_tot]
+    p_exp = sum(p * p for p in p_j)
+    out["p_observed"] = p_obs
+    out["p_expected"] = p_exp
+    out["kappa"] = (p_obs - p_exp) / (1 - p_exp) if (1 - p_exp) > 0 else 0.0
+    return out
+
+
 def _entropy(counts) -> float:
     """Shannon entropy (bits) of a collection of category counts."""
     total = sum(counts)

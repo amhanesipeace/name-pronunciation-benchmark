@@ -539,6 +539,20 @@ companion of the moderate Kendall's W, and like it does **not** contradict the
 headline: the disparity is a within-engine contrast and holds on every engine
 ([`docs/measurement_reliability.md`](docs/measurement_reliability.md)).
 
+**The same guardrail in categorical form (`recovery_agreement.py`).** ICC works on
+the continuous CER; its nominal counterpart asks whether the engines agree on the
+discrete *label* each name gets — recovered (CER ≤ 0.15) vs not — beyond chance, via
+**Fleiss' kappa**. They do not: κ ≈ **0.02**, essentially chance agreement, because
+the engines recover names at very different base rates (gTTS ≈ 46%, eSpeak ≈ 8%, MMS
+≈ 3% on the shared names). Whether a name clears the absolute cutoff is mostly a fact
+about the *engine*, not the *name*. One honest subtlety is reported in full: within a
+single group κ can turn slightly *negative* while raw agreement is high — the **kappa
+prevalence paradox**, where a rare label inflates chance agreement — so the script
+prints observed agreement next to κ and the negative values are read as that artefact,
+not as meaningful disagreement. Like the ICC this is a guardrail that corroborates
+"rank within engine, pool the gap," not a new claim
+([`docs/recovery_agreement.md`](docs/recovery_agreement.md)).
+
 ## Pooling the engines: one estimate, honest heterogeneity
 
 The per-name view above asks whether the *names* agree across systems; the
