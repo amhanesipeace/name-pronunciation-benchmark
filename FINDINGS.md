@@ -263,6 +263,18 @@ with the gap widest at CER ≈ 0.11.
 immediately while the African curve climbs slowly, the maximum gap D = 0.82 marked
 at CER ≈ 0.11.](docs/ecdf_ks.png)
 
+**A simultaneous confidence band, not just a point (`ecdf_band.py`).** The KS
+statistic is the gap at one point; the companion question is whether the *whole*
+distributions are distinguishable once sampling error is accounted for everywhere at
+once. A **Dvoretzky-Kiefer-Wolfowitz** band puts a 95% simultaneous envelope around
+each group's CDF (half-width `ε = sqrt(ln(2/α)/(2n))`). The peak CDF gap (≈ 0.82) is
+larger than the two band half-widths combined (≈ 0.30 for English at n = 20, ≈ 0.18
+for African), so the bands **separate by a margin of ≈ 0.34** — the distributions are
+distinct even allowing for simultaneous sampling error. DKW is deliberately
+conservative (a worst-case bound, and the English band is wide at this small n), so
+the margin is a lower bound on the evidence; a tighter band would only separate more
+([`docs/ecdf_band.md`](docs/ecdf_band.md)).
+
 **Worse at *every* threshold, not just on average (`stochastic_dominance.py`).**
 The KS test shows the CDFs differ *somewhere*; the stronger statement is that
 African CER **first-order stochastically dominates** English — its CDF lies on or

@@ -486,6 +486,19 @@ def test_dispersion_on_committed_scores():
     assert t["p"] < 0.01
 
 
+def test_ecdf_band_on_committed_scores():
+    import csv
+    from ecdf_band import analyse
+    rows = list(csv.DictReader(open("outputs/scores.csv", encoding="utf-8")))
+    res = analyse(rows)
+    sep = res["separation"]
+    assert res["english_band"]["n"] == 20 and res["african_band"]["n"] == 60
+    # Even with the conservative small-n English band, the two 95% DKW bands
+    # separate: the sup CDF gap exceeds the summed band half-widths.
+    assert sep["sup_gap"] > 0.7
+    assert sep["separated"] and sep["margin"] > 0
+
+
 def test_hardest_names_runs_on_committed_engine_runs():
     import hardest_names as hn
     for d in hn.DEFAULT_RUNS.values():

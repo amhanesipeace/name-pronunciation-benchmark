@@ -1184,6 +1184,64 @@ def per_language_vs_english(rows: list[dict], *, ci: bool = True,
     return results
 
 
+def dkw_band(values: list[float], *, alpha: float = 0.05) -> dict:
+    """A Dvoretzky-Kiefer-Wolfowitz simultaneous confidence band for the ECDF.
+
+    `ecdf_ks.py` reports the *point* where the two CDFs diverge most (the KS
+    statistic). This gives the companion *simultaneous* object: a band that
+    contains the group's whole true CDF with confidence ``1 − alpha`` at **every**
+    ``x`` at once. The DKW inequality (with the Massart constant) gives a band of
+    constant half-width ``ε = sqrt(ln(2/alpha) / (2n))`` around the empirical CDF.
+
+    Returns ``{eps, alpha, n}``. The band itself is ``[F_n(x) − ε, F_n(x) + ε]``
+    clamped to [0, 1]. Note ε shrinks only as ``1/sqrt(n)``, so a small sample gives
+    a deliberately wide (conservative) band.
+    """
+    n = len(values)
+    if n == 0:
+        return {"eps": 1.0, "alpha": alpha, "n": 0}
+    return {"eps": math.sqrt(math.log(2.0 / alpha) / (2.0 * n)), "alpha": alpha,
+            "n": n}
+
+
+def dkw_separation(worse: list[float], better: list[float], *,
+                   alpha: float = 0.05) -> dict:
+    """Do two groups' DKW confidence bands separate anywhere? (distribution-free)
+
+    ``worse`` has the larger values (its CER is higher), so its CDF lies *below*
+    ``better``'s: ``F_better(x) ≥ F_worse(x)``. The two simultaneous bands separate
+    at some ``x`` when the lower edge of the higher CDF clears the upper edge of the
+    lower one — ``F_better(x) − ε_better > F_worse(x) + ε_worse`` — i.e. when the
+    observed sup CDF gap exceeds the summed band half-widths. Because each band
+    holds simultaneously over all ``x``, a positive margin is a **distribution-free,
+    whole-distribution** statement that the two CER distributions genuinely differ,
+    not just a difference at one point (the KS statistic) or on average (MWU).
+
+    Returns ``{eps_worse, eps_better, sup_gap, sup_at, margin, separated, alpha,
+    n_worse, n_better}`` where ``sup_gap = max_x (F_better(x) − F_worse(x))`` and
+    ``margin = sup_gap − ε_worse − ε_better`` (``separated`` is ``margin > 0``). The
+    two bands are each at level ``1 − alpha``; their joint confidence is at least
+    ``1 − 2·alpha`` by a union bound, so this is conservative on top of DKW.
+    """
+    bw = dkw_band(worse, alpha=alpha)
+    bb = dkw_band(better, alpha=alpha)
+    out = {"eps_worse": bw["eps"], "eps_better": bb["eps"], "sup_gap": 0.0,
+           "sup_at": 0.0, "margin": -(bw["eps"] + bb["eps"]), "separated": False,
+           "alpha": alpha, "n_worse": len(worse), "n_better": len(better)}
+    if not worse or not better:
+        return out
+    best_gap, best_x = -1.0, 0.0
+    for x in sorted(set(worse) | set(better)):
+        gap = ecdf(better, x) - ecdf(worse, x)
+        if gap > best_gap:
+            best_gap, best_x = gap, x
+    out["sup_gap"] = best_gap
+    out["sup_at"] = best_x
+    out["margin"] = best_gap - bw["eps"] - bb["eps"]
+    out["separated"] = out["margin"] > 0
+    return out
+
+
 def _mad(values: list[float]) -> float:
     """Median absolute deviation from the median (a robust scale)."""
     if not values:
