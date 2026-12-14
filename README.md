@@ -79,6 +79,7 @@ name-pronunciation-benchmark/
   precision_analysis.py subsampling precision: how many names pin the effect size down?
   language_homogeneity.py Kruskal-Wallis: are the 3 African languages poolable?
   origin_variance.py    rank-ANOVA ε²: how much of the error does origin explain?
+  information_gain.py   mutual information: how many bits does origin reveal about the outcome?
   error_taxonomy.py     how names fail: recovered / English-substitution / garble
   recovery_threshold.py robustness: does the recovery gap survive the CER cutoff?
   fairness_metrics.py   recovery gap as disparate impact + four-fifths rule + parity

@@ -1184,6 +1184,70 @@ def per_language_vs_english(rows: list[dict], *, ci: bool = True,
     return results
 
 
+def _entropy(counts) -> float:
+    """Shannon entropy (bits) of a collection of category counts."""
+    total = sum(counts)
+    if total <= 0:
+        return 0.0
+    h = 0.0
+    for c in counts:
+        if c > 0:
+            p = c / total
+            h -= p * math.log2(p)
+    return h
+
+
+def mutual_information(pairs: list[tuple]) -> dict:
+    """Mutual information (bits) and Theil's U between two categorical variables.
+
+    The repo already measures *how much of the CER variance* origin explains
+    (``kruskal_effect_size``, ε²) and the *binary* recovery disparity
+    (``disparate_impact``). This adds the information-theoretic view on the full
+    categorical outcome: given a name's origin, how much of the uncertainty about
+    *which kind of outcome* it gets (recovered / replaced-by-English / garbled) is
+    removed? That is the mutual information ``I(row; col)``, measured in **bits**, a
+    unit that does not depend on a group being at a ceiling or on any distributional
+    shape.
+
+    ``pairs`` is a list of ``(row_label, col_label)`` observations. Returns
+    ``{mi, h_row, h_col, h_col_given_row, theil_u_col_given_row,
+    theil_u_row_given_col, theil_u_symmetric, n}``. **Theil's U** (the uncertainty
+    coefficient) normalises MI to [0, 1]: ``U(col|row) = I / H(col)`` is the fraction
+    of the outcome's entropy explained by origin, an asymmetric, direction-aware
+    companion to a symmetric association measure. ``theil_u_symmetric`` is
+    ``2I / (H(row) + H(col))``. Zero entropy in a denominator yields a U of 0.
+
+    This is a **descriptive dependence** measure, not a causal or significance
+    claim — exactly like ε², it quantifies association in the observed table.
+    """
+    from collections import Counter
+    n = len(pairs)
+    out = {"mi": 0.0, "h_row": 0.0, "h_col": 0.0, "h_col_given_row": 0.0,
+           "theil_u_col_given_row": 0.0, "theil_u_row_given_col": 0.0,
+           "theil_u_symmetric": 0.0, "n": n}
+    if n == 0:
+        return out
+    row_counts = Counter(r for r, _ in pairs)
+    col_counts = Counter(c for _, c in pairs)
+    joint = Counter(pairs)
+    h_row = _entropy(row_counts.values())
+    h_col = _entropy(col_counts.values())
+    # H(col | row) = sum_r p(r) H(col | row=r)
+    h_col_given_row = 0.0
+    for r, nr in row_counts.items():
+        sub = [joint[(r, c)] for c in col_counts]
+        h_col_given_row += (nr / n) * _entropy(sub)
+    mi = max(0.0, h_col - h_col_given_row)
+    out.update({
+        "mi": mi, "h_row": h_row, "h_col": h_col,
+        "h_col_given_row": h_col_given_row,
+        "theil_u_col_given_row": mi / h_col if h_col > 0 else 0.0,
+        "theil_u_row_given_col": mi / h_row if h_row > 0 else 0.0,
+        "theil_u_symmetric": (2 * mi / (h_row + h_col)) if (h_row + h_col) > 0 else 0.0,
+    })
+    return out
+
+
 def dkw_band(values: list[float], *, alpha: float = 0.05) -> dict:
     """A Dvoretzky-Kiefer-Wolfowitz simultaneous confidence band for the ECDF.
 

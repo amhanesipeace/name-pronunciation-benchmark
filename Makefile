@@ -38,6 +38,7 @@
 #   make precision        how many names/group would pin the effect size down? (CI width vs n)
 #   make homogeneity      Kruskal-Wallis: are the 3 African languages poolable?
 #   make origin-variance  rank-ANOVA effect size: how much does origin explain?
+#   make information-gain mutual information: how many bits does origin reveal about the outcome?
 #   make context          does a carrier sentence narrow or close the gTTS gap?
 #   make concentration    Lorenz curve + Gini: how concentrated is the error?
 #   make concordance      Kendall's W: do the 3 engines agree on the name ranking?
@@ -69,7 +70,7 @@ endef
         sensitivity forest per-language-forest cross-engine length-check influence \
         power taxonomy recovery-threshold fairness equivalence multiplicity bootstrap-methods bayesian \
         quantile roc ks ecdf-band dominance metric phonetic standardized dispersion precision homogeneity origin-variance \
-        context concentration profile \
+        context concentration profile information-gain \
         hardest concordance reliability replication hodges tail decompose predictive-range meta summary \
         validate check-summary validate-dataset claims figures
 
@@ -173,6 +174,9 @@ homogeneity:
 origin-variance:
 	$(PYTHON) origin_variance.py
 
+information-gain:
+	$(PYTHON) information_gain.py
+
 context:
 	$(PYTHON) context_effect.py
 
@@ -251,6 +255,7 @@ figures:
 	$(PYTHON) precision_analysis.py
 	$(PYTHON) language_homogeneity.py
 	$(PYTHON) origin_variance.py
+	$(PYTHON) information_gain.py
 	$(PYTHON) context_effect.py
 	$(PYTHON) error_concentration.py
 	$(PYTHON) length_confound.py --run outputs

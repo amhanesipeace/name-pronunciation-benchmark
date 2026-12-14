@@ -499,6 +499,24 @@ def test_ecdf_band_on_committed_scores():
     assert sep["separated"] and sep["margin"] > 0
 
 
+def test_information_gain_on_committed_scores():
+    import csv
+    from error_taxonomy import load_lexicon
+    from information_gain import analyse
+    rows = list(csv.DictReader(open("outputs/scores.csv", encoding="utf-8")))
+    lex = load_lexicon("data/common_english_words.txt")
+    res = analyse(rows, lex)
+    info = res["info"]
+    # Origin carries real information about the outcome (positive MI), but far from
+    # all of it (it is one factor among several) -> a mid-range Theil's U.
+    assert info["mi"] > 0.1
+    assert 0.0 < info["theil_u_col_given_row"] < 1.0
+    # MI can never exceed the outcome entropy.
+    assert info["mi"] <= info["h_col"] + 1e-12
+    # Every English name is recovered; African names spread across the failure modes.
+    assert res["breakdown"]["english"].get("recovered") == 20
+
+
 def test_hardest_names_runs_on_committed_engine_runs():
     import hardest_names as hn
     for d in hn.DEFAULT_RUNS.values():

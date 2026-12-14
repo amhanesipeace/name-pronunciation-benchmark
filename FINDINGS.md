@@ -159,6 +159,19 @@ in a variance decomposition. This complements `language_homogeneity.py`, which r
 Kruskal-Wallis only *within* the African languages to justify pooling
 ([docs/origin_variance.md](docs/origin_variance.md)).
 
+**The same effect measured in bits (`information_gain.py`).** ε² works on the CER
+*ranks* and `fairness_metrics.py` on the *binary* recover-or-not outcome; the
+information-theoretic view asks how much origin tells you about the **full
+categorical outcome** from the taxonomy (recovered / replaced by an English word /
+garbled). The outcome entropy is ≈ **1.47 bits**; knowing a name's origin removes
+≈ **0.35 bits** of it — **Theil's U(outcome|origin) ≈ 0.24**, so origin accounts for
+about a quarter of the uncertainty in *how* a name is rendered, not merely whether it
+fails. Bits are a shape-free common currency, unaffected by the English group sitting
+at a ceiling (its outcome entropy is exactly 0). Like ε² this is **descriptive, not
+causal**, and it inherits the taxonomy's conservative *replaced-by-English* class, so
+the split between failure modes is approximate
+([`docs/information_gain.md`](docs/information_gain.md)).
+
 **The shift estimate that matches the rank test (`hodges_lehmann.py`).** The
 headline pairs a Mann-Whitney U test with a *mean* gap, but the mean is pulled up
 by the skew. The **Hodges-Lehmann** estimate — the median of all African-minus-
