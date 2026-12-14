@@ -473,6 +473,19 @@ def test_origin_variance_on_committed_scores():
     assert 0.0 <= es["eta_sq"] <= 1.0
 
 
+def test_dispersion_on_committed_scores():
+    import csv
+    from dispersion import analyse
+    rows = list(csv.DictReader(open("outputs/scores.csv", encoding="utf-8")))
+    res = analyse(rows, n_perm=2000)
+    t = res["test"]
+    assert res["n_african"] == 60 and res["n_english"] == 20
+    # The African arm is far more spread out than the near-constant English arm,
+    # and the difference in spread is significant.
+    assert t["sd_a"] > t["sd_b"] and t["sd_ratio"] > 5.0
+    assert t["p"] < 0.01
+
+
 def test_hardest_names_runs_on_committed_engine_runs():
     import hardest_names as hn
     for d in hn.DEFAULT_RUNS.values():

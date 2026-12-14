@@ -86,6 +86,18 @@ while African CER spreads widely (SD ≈ 0.33), so the equal-variance assumption
 *d* does not hold and g is read loosely — which is exactly why the non-parametric
 estimates stay primary ([`docs/standardized_effect.md`](docs/standardized_effect.md)).
 
+**That unequal spread is itself a tested result (`dispersion.py`).** The caveat above
+— English CER barely varies while African CER spreads widely — is not left as an
+eyeball claim: a permutation **Brown-Forsythe** test (on each value's absolute
+deviation from its group median, so no normality is assumed) puts the African spread
+at ≈ **13×** the English spread, significant at permutation *p* < 0.0001. Every other
+test in the repo asks a *location* question (is African CER higher?); this is the
+orthogonal *scale* question, and its job is a methodological guardrail — it is the
+measured justification for the rank-based, distribution-free choices, not a second
+headline. The large African spread also means the harm is *not uniform*: some names
+recover perfectly while others are badly mangled, so the mean understates the worst
+cases (cf. `tail_severity.py`) ([`docs/dispersion.md`](docs/dispersion.md)).
+
 **Why back-transcription:** if a TTS mispronounces a name, an English recognizer
 cannot recover it. It needs no human ground truth. **Its limitation** (central to
 these findings): it conflates *pronunciation quality* with *how ASR-friendly the

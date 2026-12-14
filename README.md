@@ -70,6 +70,7 @@ name-pronunciation-benchmark/
   metric_robustness.py  robustness check: does the gap survive Jaro-Winkler, not just CER?
   phonetic_robustness.py robustness check: does the gap survive a Soundex phonetic match?
   standardized_effect.py cross-walk: Hedges' g standardized mean difference (parametric)
+  dispersion.py         scale test: is the gap also a difference in spread? (Brown-Forsythe)
   length_confound.py    robustness check: is the gap just a name-length effect?
   orthography_confound.py robustness check: is the gap just exotic spelling?
   influence.py          robustness check: is the gap driven by one language/name?

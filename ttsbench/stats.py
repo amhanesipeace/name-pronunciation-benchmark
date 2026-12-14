@@ -1182,3 +1182,65 @@ def per_language_vs_english(rows: list[dict], *, ci: bool = True,
         prev = max(prev, holm)
         r["p_holm"] = prev
     return results
+
+
+def _mad(values: list[float]) -> float:
+    """Median absolute deviation from the median (a robust scale)."""
+    if not values:
+        return 0.0
+    m = median(values)
+    return median([abs(v - m) for v in values])
+
+
+def dispersion_test(a: list[float], b: list[float], *, n_perm: int = 20000,
+                    seed: int = 0) -> dict:
+    """Do two samples differ in *spread* (not location)? Permutation Brown-Forsythe.
+
+    Every location test in the repo — Mann-Whitney U, the mean-gap permutation test,
+    Cliff's δ — asks whether one group sits *higher* than the other. This asks the
+    orthogonal question: do they differ in how *spread out* they are? It matters here
+    because the English arm is near-constant at CER 0 (SD ≈ 0.02) while the African arm
+    is widely scattered (SD ≈ 0.33). That heteroscedasticity is cited as a caveat all
+    over the repo (it is why Hedges' g is read loosely and the rank methods are
+    primary); this turns the caveat into a measured, tested result.
+
+    The **Brown-Forsythe** transform replaces each value with its absolute deviation
+    from its *group's median* — ``z = |x − median(group)|`` — a robust stand-in for
+    spread that, unlike the variance-based Levene test, does not itself assume
+    normality or get dragged around by the skew in CER. The test statistic is the
+    difference in mean deviation between the groups, ``|mean(z_a) − mean(z_b)|``, and
+    its significance comes from a **permutation null**: the group label is exchangeable,
+    so the pooled deviations are reshuffled ``n_perm`` times and we count how often a
+    permuted statistic is at least as large as the observed one. The ``(b+1)/(m+1)``
+    correction means the p-value is never reported as exactly zero. Seeded, so
+    reproducible.
+
+    Returns ``{sd_a, sd_b, sd_ratio, mad_a, mad_b, z_mean_a, z_mean_b, stat, p,
+    n_perm, n_a, n_b}``; ``sd_ratio`` is the larger SD over the smaller. Degenerate
+    inputs (fewer than two values in a group) return a p of 1.0 and a zero statistic.
+    """
+    out = {"sd_a": 0.0, "sd_b": 0.0, "sd_ratio": 0.0, "mad_a": _mad(a),
+           "mad_b": _mad(b), "z_mean_a": 0.0, "z_mean_b": 0.0, "stat": 0.0,
+           "p": 1.0, "n_perm": 0, "n_a": len(a), "n_b": len(b)}
+    if len(a) < 2 or len(b) < 2:
+        return out
+    sd_a, sd_b = stdev(a), stdev(b)
+    out["sd_a"], out["sd_b"] = sd_a, sd_b
+    lo, hi = sorted((sd_a, sd_b))
+    out["sd_ratio"] = (hi / lo) if lo > 0 else math.inf
+    za = [abs(v - median(a)) for v in a]
+    zb = [abs(v - median(b)) for v in b]
+    out["z_mean_a"], out["z_mean_b"] = mean(za), mean(zb)
+    obs = abs(mean(za) - mean(zb))
+    out["stat"] = obs
+    pool = za + zb
+    n_a = len(za)
+    rng = random.Random(seed)
+    at_least = 0
+    for _ in range(n_perm):
+        rng.shuffle(pool)
+        if abs(mean(pool[:n_a]) - mean(pool[n_a:])) >= obs - 1e-12:
+            at_least += 1
+    out["p"] = (at_least + 1) / (n_perm + 1)
+    out["n_perm"] = n_perm
+    return out
