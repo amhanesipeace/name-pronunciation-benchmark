@@ -548,6 +548,20 @@ def test_wasserstein_gap_on_committed_scores():
     assert res["perm"]["p"] < 0.01
 
 
+def test_noise_floor_on_committed_scores():
+    import csv
+    from noise_floor import analyse
+    rows = list(csv.DictReader(open("outputs/scores.csv", encoding="utf-8")))
+    res = analyse(rows)
+    f = res["floor"]
+    assert res["n_african"] == 60 and res["n_english"] == 20
+    # The African mean sits many floor-SDs above the near-zero English floor, and
+    # most African names score worse than the worst English name.
+    assert f["snr"] > 10.0
+    assert f["dprime"] > 0.8
+    assert f["frac_above_max"] > 0.7
+
+
 def test_hardest_names_runs_on_committed_engine_runs():
     import hardest_names as hn
     for d in hn.DEFAULT_RUNS.values():

@@ -32,6 +32,7 @@
 #   make ecdf-band        DKW simultaneous 95% confidence bands: do the CDFs separate?
 #   make dominance        first-order stochastic dominance: worse at every threshold?
 #   make wasserstein      earth-mover distance: total work to move African CER onto English
+#   make noise-floor      express the gap in units of the English (instrument) noise floor
 #   make metric           robustness: does the gap survive a different string metric? (Jaro-Winkler)
 #   make phonetic         robustness: does the gap survive a Soundex phonetic match?
 #   make standardized     cross-walk: Hedges' g standardized mean difference
@@ -71,7 +72,7 @@ endef
 .PHONY: setup gtts gtts-carrier espeak mms mms-carrier errors test all clean \
         sensitivity forest per-language-forest cross-engine length-check influence \
         power taxonomy recovery-threshold fairness equivalence multiplicity bootstrap-methods bayesian \
-        quantile roc ks ecdf-band dominance wasserstein metric phonetic standardized dispersion precision homogeneity origin-variance \
+        quantile roc ks ecdf-band dominance wasserstein noise-floor metric phonetic standardized dispersion precision homogeneity origin-variance \
         context concentration profile information-gain recovery-agreement \
         hardest concordance reliability replication hodges tail decompose predictive-range meta summary \
         validate check-summary validate-dataset claims figures
@@ -157,6 +158,9 @@ dominance:
 
 wasserstein:
 	$(PYTHON) wasserstein_gap.py
+
+noise-floor:
+	$(PYTHON) noise_floor.py
 
 metric:
 	$(PYTHON) metric_robustness.py
@@ -257,6 +261,7 @@ figures:
 	$(PYTHON) ecdf_band.py
 	$(PYTHON) stochastic_dominance.py
 	$(PYTHON) wasserstein_gap.py
+	$(PYTHON) noise_floor.py
 	$(PYTHON) metric_robustness.py
 	$(PYTHON) phonetic_robustness.py
 	$(PYTHON) standardized_effect.py

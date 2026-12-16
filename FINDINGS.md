@@ -315,6 +315,21 @@ different regions) that cancels in the mean. This is the magnitude-side view of 
 dominance check, and it is part of why the headline is reported on gTTS
 ([`docs/wasserstein_gap.md`](docs/wasserstein_gap.md)).
 
+**The gap in units of the instrument's noise floor (`noise_floor.py`).** The English
+names are common, well-covered words, so their residual CER measures the TTS→ASR
+*instrument's* own irreducible error rather than the names — a noise floor. On the
+committed gTTS run that floor is near-degenerate (mean CER ≈ 0.006, SD ≈ 0.025, worst
+English name ≈ 0.111). Against it the African mean sits about **15 floor-SDs** above
+(signal-to-noise ratio / Glass's Δ), the more conservative **d′ ≈ 1.1** (dividing by
+the pooled spread the wide African arm dominates), and — the assumption-light
+statement — **49 of 60** African names score worse than the *worst* English name,
+with only ~17% falling within the floor. This reframes the gap as a
+**construct-validity** result: the disparity is many multiples of the instrument's
+own error, so it is not an artefact of measurement noise. The honest caveat is that
+it assumes English CER is *pure* instrument noise (plausible for common names, not
+proven), which is why the SNR is read as an upper-ish bound and the max-based count
+is the robust fallback ([`docs/noise_floor.md`](docs/noise_floor.md)).
+
 ## What it actually sounds like (gTTS, isolated)
 
 The numbers show *that* there's bias; these show *what it sounds like*. English

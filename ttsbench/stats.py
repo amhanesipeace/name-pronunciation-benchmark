@@ -1486,3 +1486,57 @@ def wasserstein_permutation(a: list[float], b: list[float], *, n_perm: int = 100
         if wasserstein1(pool[:n_a], pool[n_a:])["w1"] >= obs - 1e-12:
             at_least += 1
     return {"w1": obs, "p": (at_least + 1) / (n_perm + 1), "n_perm": n_perm}
+
+
+def noise_floor(signal: list[float], floor: list[float]) -> dict:
+    """Express a gap in units of a measurement noise floor (construct validity).
+
+    The benchmark's validity rests on an argument it is worth stating as a number:
+    the English names are common, well-covered words, so their residual CER measures
+    the TTS→ASR *instrument's* own irreducible error — a **noise floor** — rather than
+    anything about the names. This treats the English (``floor``) arm as that floor and
+    asks how far the African (``signal``) arm sits above it.
+
+    Three readings, from most to least model-dependent:
+
+      - **Signal-to-noise ratio** ``snr = (mean_signal − mean_floor) / sd_floor`` —
+        Glass's Δ with the floor as the control group: the gap in units of the floor's
+        own scatter. (If the floor is perfectly constant, ``sd_floor = 0`` and this is
+        reported as infinite.)
+      - **d′** ``= (mean_signal − mean_floor) / sd_pooled`` — the standard detectability
+        index, which unlike the SNR divides by the *pooled* spread and so is pulled down
+        by the signal arm's own large scatter. Reported alongside as the conservative
+        companion.
+      - **Counts above the floor** — the fraction of African names exceeding the English
+        95th percentile, and (the most assumption-light statement) the fraction
+        exceeding the English *maximum*, i.e. scoring worse than the worst English name.
+
+    Honest limits: it assumes the English CER is pure instrument noise. That is
+    plausible for common names but not proven — some English error could still be
+    name-specific — so the max-based count is the robust fallback when the floor is
+    near-degenerate (as it is here: English CER clusters at 0). Returns
+    ``{floor_mean, floor_sd, floor_p95, floor_max, floor_n, signal_mean, signal_n,
+    gap, snr, dprime, frac_above_p95, frac_above_max, frac_within_floor}``.
+    """
+    out = {"floor_mean": 0.0, "floor_sd": 0.0, "floor_p95": 0.0, "floor_max": 0.0,
+           "floor_n": len(floor), "signal_mean": 0.0, "signal_n": len(signal),
+           "gap": 0.0, "snr": 0.0, "dprime": 0.0, "frac_above_p95": 0.0,
+           "frac_above_max": 0.0, "frac_within_floor": 0.0}
+    if len(floor) < 2 or not signal:
+        return out
+    fm = mean(floor)
+    fsd = stdev(floor)
+    p95 = sample_quantile(floor, 0.95)
+    fmax = max(floor)
+    sm = mean(signal)
+    gap = sm - fm
+    out.update(floor_mean=fm, floor_sd=fsd, floor_p95=p95, floor_max=fmax,
+               signal_mean=sm, gap=gap)
+    out["snr"] = (gap / fsd) if fsd > 0 else math.inf
+    pooled = stdev(signal + floor)
+    out["dprime"] = (gap / pooled) if pooled > 0 else math.inf
+    n = len(signal)
+    out["frac_above_p95"] = sum(1 for x in signal if x > p95) / n
+    out["frac_above_max"] = sum(1 for x in signal if x > fmax) / n
+    out["frac_within_floor"] = sum(1 for x in signal if x <= p95) / n
+    return out
