@@ -533,6 +533,21 @@ def test_recovery_agreement_on_committed_engine_runs():
     assert res["recovery_rates"]["gtts"] > res["recovery_rates"]["mms"]
 
 
+def test_wasserstein_gap_on_committed_scores():
+    import csv
+    from wasserstein_gap import analyse
+    rows = list(csv.DictReader(open("outputs/scores.csv", encoding="utf-8")))
+    res = analyse(rows, n_perm=2000)
+    emd = res["emd"]
+    assert res["n_african"] == 60 and res["n_english"] == 20
+    # gTTS dominates cleanly, so the earth-mover distance equals the mean gap to
+    # the digit and there is no cancelled (crossing) mass.
+    assert emd["w1"] == pytest.approx(emd["signed"], abs=1e-9)
+    assert emd["excess"] == pytest.approx(0.0, abs=1e-9)
+    assert emd["w1"] > 0.3
+    assert res["perm"]["p"] < 0.01
+
+
 def test_hardest_names_runs_on_committed_engine_runs():
     import hardest_names as hn
     for d in hn.DEFAULT_RUNS.values():

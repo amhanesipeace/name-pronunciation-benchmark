@@ -69,6 +69,7 @@ name-pronunciation-benchmark/
   ecdf_ks.py            Kolmogorov-Smirnov test + ECDF plot of the two CER distributions
   ecdf_band.py          DKW simultaneous 95% confidence bands: do the CDFs separate?
   stochastic_dominance.py first-order dominance: is African CER worse at every threshold?
+  wasserstein_gap.py    earth-mover distance: total work to move African CER onto English; = mean gap under dominance
   metric_robustness.py  robustness check: does the gap survive Jaro-Winkler, not just CER?
   phonetic_robustness.py robustness check: does the gap survive a Soundex phonetic match?
   standardized_effect.py cross-walk: Hedges' g standardized mean difference (parametric)

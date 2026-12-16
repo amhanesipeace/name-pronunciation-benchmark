@@ -1416,3 +1416,73 @@ def dispersion_test(a: list[float], b: list[float], *, n_perm: int = 20000,
     out["p"] = (at_least + 1) / (n_perm + 1)
     out["n_perm"] = n_perm
     return out
+
+
+def wasserstein1(a: list[float], b: list[float]) -> dict:
+    """1-Wasserstein (earth-mover) distance between two CER samples, decomposed.
+
+    Every other distributional test in the repo reads the gap at one place or in one
+    direction: the KS test takes the *single largest* vertical gap between the ECDFs
+    (a sup); first-order dominance checks only the *sign* of that gap at every point.
+    The 1-Wasserstein distance instead *integrates* the gap — it is the total area
+    between the two empirical CDFs, ``W1 = ∫ |F_a(x) − F_b(x)| dx`` — which equals the
+    minimum total "work" (mass × distance) to transport one CER distribution onto the
+    other. It is the natural scalar magnitude of a whole-distribution shift.
+
+    Two facts make it worth reporting rather than just quoting the mean gap:
+
+      - The **signed** area, ``∫ (F_b − F_a) dx``, is *exactly* ``mean(a) − mean(b)``.
+        So when ``a`` first-order dominates ``b`` (``F_a ≤ F_b`` everywhere, no
+        crossing) the two coincide: ``W1 == |mean gap|``. Seeing them agree confirms
+        the mean is a faithful one-number summary of the displacement.
+      - When the CDFs **cross**, adverse displacement (``a`` worse) and favourable
+        displacement (``a`` better) partly cancel in the mean but *both* add to W1, so
+        ``W1 > |mean gap|``. The excess is precisely the displacement the mean hides.
+
+    Returns ``{w1, signed, adverse, favourable, mean_gap, excess}`` where
+    ``signed = adverse − favourable = mean_gap`` and ``w1 = adverse + favourable``;
+    ``excess = w1 − |signed|`` is the cancelled (crossing) mass. Empty input → zeros.
+    """
+    out = {"w1": 0.0, "signed": 0.0, "adverse": 0.0, "favourable": 0.0,
+           "mean_gap": 0.0, "excess": 0.0}
+    if not a or not b:
+        return out
+    xs = sorted(set(a) | set(b))
+    adverse = favourable = 0.0
+    for lo, hi in zip(xs, xs[1:]):
+        width = hi - lo
+        diff = ecdf(b, lo) - ecdf(a, lo)   # > 0 where a is shifted to larger CER
+        if diff > 0:
+            adverse += diff * width
+        else:
+            favourable += -diff * width
+    out["adverse"], out["favourable"] = adverse, favourable
+    out["w1"] = adverse + favourable
+    out["signed"] = adverse - favourable
+    out["mean_gap"] = mean(a) - mean(b)
+    out["excess"] = out["w1"] - abs(out["signed"])
+    return out
+
+
+def wasserstein_permutation(a: list[float], b: list[float], *, n_perm: int = 10000,
+                            seed: int = 0) -> dict:
+    """Label-permutation test for the 1-Wasserstein distance between two samples.
+
+    W1 is a magnitude, not a signed effect, so the null is "the group label is
+    exchangeable" and the test is two-sided in spirit: the pooled values are
+    reshuffled ``n_perm`` times and we count how often a permuted W1 is at least as
+    large as the observed one. Uses the ``(b+1)/(m+1)`` correction so the p-value is
+    never exactly zero. Seeded → reproducible. Returns ``{w1, p, n_perm}``.
+    """
+    obs = wasserstein1(a, b)["w1"]
+    if not a or not b:
+        return {"w1": obs, "p": 1.0, "n_perm": 0}
+    pool = list(a) + list(b)
+    n_a = len(a)
+    rng = random.Random(seed)
+    at_least = 0
+    for _ in range(n_perm):
+        rng.shuffle(pool)
+        if wasserstein1(pool[:n_a], pool[n_a:])["w1"] >= obs - 1e-12:
+            at_least += 1
+    return {"w1": obs, "p": (at_least + 1) / (n_perm + 1), "n_perm": n_perm}

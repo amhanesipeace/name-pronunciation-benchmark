@@ -300,6 +300,21 @@ summary — recovery rate, any quantile, any tail measure — ranks the groups t
 way. The ordering is uniform, not merely average (weak dominance, one engine's
 run; [`docs/stochastic_dominance.md`](docs/stochastic_dominance.md)).
 
+**How far the whole distribution must move (`wasserstein_gap.py`).** The KS test
+takes the single largest gap between the CDFs; the 1-Wasserstein (earth-mover)
+distance instead *integrates* the gap — the total work to transport the African CER
+distribution onto the English one, `W1 = ∫ |F_African − F_English| dx`. Its signed
+version equals the mean gap exactly, so under clean dominance the two coincide: on
+the committed gTTS run `W1 = 0.363`, the mean gap to the digit (espeak likewise,
+`W1 = 0.260`), which certifies the mean as a faithful one-number summary of the
+displacement rather than an artefact of its first moment. The instructive case is
+**MMS**, the one engine whose CDFs cross: there the mean gap is a near-zero 0.037
+while `W1 = 0.192`, about five times larger — the earth-mover distance exposes real
+distributional displacement (African names both better and worse than English in
+different regions) that cancels in the mean. This is the magnitude-side view of the
+dominance check, and it is part of why the headline is reported on gTTS
+([`docs/wasserstein_gap.md`](docs/wasserstein_gap.md)).
+
 ## What it actually sounds like (gTTS, isolated)
 
 The numbers show *that* there's bias; these show *what it sounds like*. English
