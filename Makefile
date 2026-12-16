@@ -37,6 +37,7 @@
 #   make phonetic         robustness: does the gap survive a Soundex phonetic match?
 #   make standardized     cross-walk: Hedges' g standardized mean difference
 #   make dispersion       scale test: is the gap also a difference in spread? (Brown-Forsythe)
+#   make spec-curve       specification-curve: does the gap survive every defensible analytic choice?
 #   make precision        how many names/group would pin the effect size down? (CI width vs n)
 #   make homogeneity      Kruskal-Wallis: are the 3 African languages poolable?
 #   make origin-variance  rank-ANOVA effect size: how much does origin explain?
@@ -72,7 +73,7 @@ endef
 .PHONY: setup gtts gtts-carrier espeak mms mms-carrier errors test all clean \
         sensitivity forest per-language-forest cross-engine length-check influence \
         power taxonomy recovery-threshold fairness equivalence multiplicity bootstrap-methods bayesian \
-        quantile roc ks ecdf-band dominance wasserstein noise-floor metric phonetic standardized dispersion precision homogeneity origin-variance \
+        quantile roc ks ecdf-band dominance wasserstein noise-floor metric phonetic standardized dispersion spec-curve precision homogeneity origin-variance \
         context concentration profile information-gain recovery-agreement \
         hardest concordance reliability replication hodges tail decompose predictive-range meta summary \
         validate check-summary validate-dataset claims figures
@@ -174,6 +175,9 @@ standardized:
 dispersion:
 	$(PYTHON) dispersion.py
 
+spec-curve:
+	$(PYTHON) spec_curve.py
+
 precision:
 	$(PYTHON) precision_analysis.py
 
@@ -266,6 +270,7 @@ figures:
 	$(PYTHON) phonetic_robustness.py
 	$(PYTHON) standardized_effect.py
 	$(PYTHON) dispersion.py
+	$(PYTHON) spec_curve.py
 	$(PYTHON) precision_analysis.py
 	$(PYTHON) language_homogeneity.py
 	$(PYTHON) origin_variance.py

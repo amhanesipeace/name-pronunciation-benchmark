@@ -689,6 +689,15 @@ proper (and ethically correct) next step.
   the same replicates moves no bound by more than ~0.03 and never across its
   no-effect line, so which gaps are significant does not depend on the bootstrap
   method — see [docs/bootstrap_methods.md](docs/bootstrap_methods.md).
+- The individual robustness checks above vary *one* analytic choice at a time.
+  *Checked jointly:* a **specification curve** (multiverse) crosses all of them —
+  engine × group × trimming × effect measure, **96 specifications** — and **94 of
+  96** point adverse while **all 96** Cliff's δ are ≥ 0 (median ≈ 0.30 pooled,
+  joint permutation p ≈ 0.004). The only two non-adverse specs are MMS–Yoruba
+  location estimates, the engine whose CDFs cross. The pooled median effect is
+  deliberately unglamorous; the point is that the gap's *direction and
+  significance* do not ride on a lucky combination of choices — see
+  [docs/spec_curve.md](docs/spec_curve.md).
 - Names are a general-knowledge list, **not** native-speaker validated (see
   README ethics). Spellings/diacritics need review.
 - One English voice per engine; commercial systems (Polly, Azure, Google Cloud,

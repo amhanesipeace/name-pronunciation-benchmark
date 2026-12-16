@@ -562,6 +562,27 @@ def test_noise_floor_on_committed_scores():
     assert f["frac_above_max"] > 0.7
 
 
+def test_spec_curve_on_committed_engine_runs():
+    import csv
+    import hardest_names as hn
+    from spec_curve import analyse
+    runs = {}
+    for e, d in hn.DEFAULT_RUNS.items():
+        p = ROOT / d / "scores.csv"
+        if p.exists():
+            runs[e] = list(csv.DictReader(open(p, encoding="utf-8")))
+    if len(runs) < 3:
+        pytest.skip("need the three committed engine runs")
+    res = analyse(runs, n_perm=500)
+    s = res["summary"]
+    assert s["n"] == 96
+    # Almost every specification is adverse, and every Cliff's δ is non-negative.
+    assert s["n_adverse"] >= 94 and s["all_delta_nonneg"]
+    assert 0.0 < s["delta_median"] < 1.0
+    # The whole multiverse rejects the no-gap null.
+    assert res["joint"]["p"] < 0.05
+
+
 def test_hardest_names_runs_on_committed_engine_runs():
     import hardest_names as hn
     for d in hn.DEFAULT_RUNS.values():
