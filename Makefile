@@ -17,6 +17,7 @@
 #   make claims           verify the numbers quoted in the prose match the data
 #   make length-check     robustness: is the gap just a name-length effect?
 #   make influence        robustness: is the gap driven by one language/name?
+#   make partial          does origin predict CER after adjusting for length AND spelling together?
 #   make power            how small a sample could still detect the gap?
 #   make taxonomy         how names fail: recovered / English-sub / garbled
 #   make recovery-threshold  robustness: does the recovery gap survive the CER cutoff?
@@ -72,7 +73,7 @@ define pipeline
 endef
 
 .PHONY: setup gtts gtts-carrier espeak mms mms-carrier errors test all clean \
-        sensitivity forest per-language-forest cross-engine length-check influence \
+        sensitivity forest per-language-forest cross-engine length-check influence partial \
         power taxonomy recovery-threshold fairness equivalence multiplicity bootstrap-methods bayesian \
         quantile roc ks ecdf-band dominance wasserstein noise-floor metric bland-altman phonetic standardized dispersion spec-curve precision homogeneity origin-variance \
         context concentration profile information-gain recovery-agreement \
@@ -118,6 +119,9 @@ length-check:
 
 influence:
 	$(PYTHON) influence.py --run outputs
+
+partial:
+	$(PYTHON) partial_association.py --run outputs
 
 power:
 	$(PYTHON) power_analysis.py --run outputs
@@ -285,6 +289,7 @@ figures:
 	$(PYTHON) length_confound.py --run outputs
 	$(PYTHON) orthography_confound.py --run outputs
 	$(PYTHON) influence.py --run outputs
+	$(PYTHON) partial_association.py --run outputs
 	$(PYTHON) power_analysis.py --run outputs
 	$(PYTHON) error_profile.py --run outputs
 	$(PYTHON) hardest_names.py

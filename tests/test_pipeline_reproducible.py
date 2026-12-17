@@ -598,6 +598,19 @@ def test_bland_altman_on_committed_scores():
     assert res["african"]["bias"] > res["english"]["bias"]
 
 
+def test_partial_association_on_committed_scores():
+    from partial_association import analyse, load
+    rows = load(ROOT / "outputs", ROOT / "data" / "names.csv")
+    res = analyse(rows, n_perm=2000)
+    assert res["n"] == 80
+    # Origin tracks CER strongly, and adjusting for length AND markers together
+    # barely changes it, because neither confound tracks CER.
+    assert res["zero_order"] > 0.5
+    assert abs(res["partial_both"] - res["zero_order"]) < 0.05
+    assert abs(res["rho_len_cer"]) < 0.3 and abs(res["rho_markers_cer"]) < 0.3
+    assert res["p_both"] < 0.01
+
+
 def test_hardest_names_runs_on_committed_engine_runs():
     import hardest_names as hn
     for d in hn.DEFAULT_RUNS.values():

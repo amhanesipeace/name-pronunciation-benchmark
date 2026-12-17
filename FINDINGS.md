@@ -654,6 +654,15 @@ proper (and ethically correct) next step.
   plain-spelled names the full gap persists (English 0.01 vs African 0.37,
   p ≈ 2×10⁻⁸) — see [docs/orthography_confound.md](docs/orthography_confound.md).
   It's familiarity, not spelling.
+- **And not length-and-spelling together.** The two checks above each adjust for
+  one confound; a partial rank correlation adjusts for **both at once**. The
+  origin↔CER association hardly moves — zero-order Spearman ρ ≈ +0.63 → partial
+  ρ ≈ +0.63 holding length *and* marker count fixed (permutation p < 1×10⁻⁴),
+  because neither confound tracks CER (ρ ≈ +0.09 and +0.11). This is the
+  single-model confirmation of the one-at-a-time checks. It adjusts only for
+  *measured* confounds and is **not** a causal claim — above all it cannot rule out
+  name frequency / training exposure, the mechanism still only asserted here (see
+  [docs/partial_association.md](docs/partial_association.md)).
 - **Not one outlier.** Leave-one-language-out keeps the pooled gap large and
   significant whichever African language is removed (Cliff's δ = +0.79 to +0.87,
   p ≤ 1×10⁻⁷), and a leave-one-name-out jackknife moves δ by at most 0.015 (range
