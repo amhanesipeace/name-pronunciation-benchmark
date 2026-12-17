@@ -583,6 +583,21 @@ def test_spec_curve_on_committed_engine_runs():
     assert res["joint"]["p"] < 0.05
 
 
+def test_bland_altman_on_committed_scores():
+    from bland_altman import analyse, load
+    rows = load(ROOT / "outputs", ROOT / "data" / "names.csv")
+    res = analyse(rows)
+    assert res["n"] == 80 and res["n_english"] == 20 and res["n_african"] == 60
+    o = res["overall"]
+    # CER reads larger than JW distance (positive bias), the limits of agreement are
+    # wide, and the disagreement is strongly proportional (grows with magnitude).
+    assert o["bias"] > 0.1
+    assert o["loa_upper"] - o["loa_lower"] > 0.5
+    assert o["prop_bias_r"] > 0.8
+    # Agreement is tight on English (both metrics near zero), loose on African.
+    assert res["african"]["bias"] > res["english"]["bias"]
+
+
 def test_hardest_names_runs_on_committed_engine_runs():
     import hardest_names as hn
     for d in hn.DEFAULT_RUNS.values():

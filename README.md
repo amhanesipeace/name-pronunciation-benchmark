@@ -72,6 +72,7 @@ name-pronunciation-benchmark/
   wasserstein_gap.py    earth-mover distance: total work to move African CER onto English; = mean gap under dominance
   noise_floor.py        express the gap in units of the English (instrument) noise floor: SNR, d', counts above floor
   metric_robustness.py  robustness check: does the gap survive Jaro-Winkler, not just CER?
+  bland_altman.py       method agreement: do CER and Jaro-Winkler agree in value, or only rank names alike?
   phonetic_robustness.py robustness check: does the gap survive a Soundex phonetic match?
   standardized_effect.py cross-walk: Hedges' g standardized mean difference (parametric)
   dispersion.py         scale test: is the gap also a difference in spread? (Brown-Forsythe)

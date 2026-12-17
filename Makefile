@@ -34,6 +34,7 @@
 #   make wasserstein      earth-mover distance: total work to move African CER onto English
 #   make noise-floor      express the gap in units of the English (instrument) noise floor
 #   make metric           robustness: does the gap survive a different string metric? (Jaro-Winkler)
+#   make bland-altman     agreement: do CER and Jaro-Winkler agree in value, or only rank names alike?
 #   make phonetic         robustness: does the gap survive a Soundex phonetic match?
 #   make standardized     cross-walk: Hedges' g standardized mean difference
 #   make dispersion       scale test: is the gap also a difference in spread? (Brown-Forsythe)
@@ -73,7 +74,7 @@ endef
 .PHONY: setup gtts gtts-carrier espeak mms mms-carrier errors test all clean \
         sensitivity forest per-language-forest cross-engine length-check influence \
         power taxonomy recovery-threshold fairness equivalence multiplicity bootstrap-methods bayesian \
-        quantile roc ks ecdf-band dominance wasserstein noise-floor metric phonetic standardized dispersion spec-curve precision homogeneity origin-variance \
+        quantile roc ks ecdf-band dominance wasserstein noise-floor metric bland-altman phonetic standardized dispersion spec-curve precision homogeneity origin-variance \
         context concentration profile information-gain recovery-agreement \
         hardest concordance reliability replication hodges tail decompose predictive-range meta summary \
         validate check-summary validate-dataset claims figures
@@ -165,6 +166,9 @@ noise-floor:
 
 metric:
 	$(PYTHON) metric_robustness.py
+
+bland-altman:
+	$(PYTHON) bland_altman.py
 
 phonetic:
 	$(PYTHON) phonetic_robustness.py
@@ -267,6 +271,7 @@ figures:
 	$(PYTHON) wasserstein_gap.py
 	$(PYTHON) noise_floor.py
 	$(PYTHON) metric_robustness.py
+	$(PYTHON) bland_altman.py
 	$(PYTHON) phonetic_robustness.py
 	$(PYTHON) standardized_effect.py
 	$(PYTHON) dispersion.py

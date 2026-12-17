@@ -1540,3 +1540,147 @@ def noise_floor(signal: list[float], floor: list[float]) -> dict:
     out["frac_above_max"] = sum(1 for x in signal if x > fmax) / n
     out["frac_within_floor"] = sum(1 for x in signal if x <= p95) / n
     return out
+
+
+def bland_altman(a: list[float], b: list[float]) -> dict:
+    """Bland-Altman agreement between two paired measurements of the same thing.
+
+    A correlation (as in `metric_robustness.py`, Spearman ρ ≈ 0.97 between CER and
+    Jaro-Winkler distance) answers "do the two metrics *rank* names the same?" — it
+    cannot say whether they *agree in value*, because a correlation is invariant to
+    scale and offset. The Bland-Altman method-comparison plot answers the agreement
+    question: for each item it takes the difference ``a − b`` and the mean
+    ``(a + b) / 2``, then reports the **bias** (mean difference), the **95% limits of
+    agreement** (bias ± 1.96·SD of the differences — the band within which most
+    item-level disagreements fall), and the **proportional bias** (the correlation and
+    slope of the difference on the mean, i.e. whether the two metrics drift apart as
+    the values grow).
+
+    Returns ``{bias, sd_diff, loa_lower, loa_upper, prop_bias_r, prop_bias_slope,
+    within_loa, n}``. Needs at least two paired values; otherwise zeros.
+    """
+    out = {"bias": 0.0, "sd_diff": 0.0, "loa_lower": 0.0, "loa_upper": 0.0,
+           "prop_bias_r": 0.0, "prop_bias_slope": 0.0, "within_loa": 0, "n": len(a)}
+    if len(a) != len(b) or len(a) < 2:
+        return out
+    diff = [x - y for x, y in zip(a, b)]
+    avg = [(x + y) / 2 for x, y in zip(a, b)]
+    bias = mean(diff)
+    sd = stdev(diff)
+    lo, hi = bias - 1.96 * sd, bias + 1.96 * sd
+    out.update(bias=bias, sd_diff=sd, loa_lower=lo, loa_upper=hi,
+               within_loa=sum(1 for d in diff if lo <= d <= hi))
+    if stdev(avg) > 1e-12 and sd > 1e-12:
+        r = _pearson(avg, diff)
+        out["prop_bias_r"] = r
+        out["prop_bias_slope"] = r * sd / stdev(avg)
+    return out
+
+
+def _pearson(a: list[float], b: list[float]) -> float:
+    ma, mb = mean(a), mean(b)
+    num = sum((x - ma) * (y - mb) for x, y in zip(a, b))
+    da = math.sqrt(sum((x - ma) ** 2 for x in a))
+    db = math.sqrt(sum((y - mb) ** 2 for y in b))
+    return num / (da * db) if da > 0 and db > 0 else 0.0
+
+
+def _rank(values: list[float]) -> list[float]:
+    return list(rankdata(values))
+
+
+def partial_spearman(x: list[float], y: list[float],
+                     controls: list[list[float]]) -> float:
+    """Partial Spearman (rank) correlation of ``x`` and ``y`` holding ``controls`` fixed.
+
+    The confound scripts (`length_confound.py`, `orthography_confound.py`) each rule
+    out *one* alternative explanation at a time. This answers the joint question a
+    reviewer asks next: does the origin→CER association survive adjusting for the
+    measured confounds *simultaneously*? It ranks every variable (so the result is
+    distribution-free, consistent with the repo's rank-based stance) and computes the
+    partial correlation from the inverse of the rank-correlation matrix — the partial
+    correlation of x and y given all the controls at once, ``-Ω_xy / sqrt(Ω_xx·Ω_yy)``
+    where ``Ω`` is the precision (inverse-correlation) matrix.
+
+    Returns the partial correlation in [-1, 1]. With no controls it is the ordinary
+    Spearman correlation. Degenerate input (constant column, singular matrix) → 0.0.
+    """
+    import numpy as np
+    cols = [_rank(x), _rank(y)] + [_rank(c) for c in controls]
+    m = len(cols)
+    corr = [[_pearson(cols[i], cols[j]) for j in range(m)] for i in range(m)]
+    try:
+        prec = np.linalg.inv(np.array(corr))
+    except np.linalg.LinAlgError:
+        return 0.0
+    denom = math.sqrt(prec[0, 0] * prec[1, 1])
+    if denom == 0 or not math.isfinite(denom):
+        return 0.0
+    return float(-prec[0, 1] / denom)
+
+
+def partial_spearman_permutation(x: list[float], y: list[float],
+                                 controls: list[list[float]], *,
+                                 n_perm: int = 10000, seed: int = 0) -> dict:
+    """Permutation test for a partial Spearman correlation (two-sided on |r|).
+
+    Under the null that ``x`` is unrelated to ``y`` once the controls are accounted
+    for, ``x`` is exchangeable: it is shuffled ``n_perm`` times (the controls and y
+    stay aligned) and we count how often a permuted ``|partial r|`` is at least as
+    large as the observed one. ``(b+1)/(m+1)`` correction. Seeded → reproducible.
+    Returns ``{r, p, n_perm}``.
+    """
+    obs = partial_spearman(x, y, controls)
+    if len(x) < 3:
+        return {"r": obs, "p": 1.0, "n_perm": 0}
+    xs = list(x)
+    rng = random.Random(seed)
+    at_least = 0
+    for _ in range(n_perm):
+        rng.shuffle(xs)
+        if abs(partial_spearman(xs, y, controls)) >= abs(obs) - 1e-12:
+            at_least += 1
+    return {"r": obs, "p": (at_least + 1) / (n_perm + 1), "n_perm": n_perm}
+
+
+def beta_binomial_recovery(rec_worse: int, n_worse: int, rec_better: int,
+                           n_better: int, *, n_draws: int = 50000,
+                           seed: int = 0) -> dict:
+    """Conjugate Beta-Binomial posterior for a recovery-rate gap between two groups.
+
+    The recovery gap already has frequentist intervals — Wilson per group and the
+    Newcombe difference CI (`fairness_metrics.py`, `error_taxonomy.py`). This is the
+    Bayesian counterpart on the *proportions* (the Bayesian-bootstrap in
+    `bayesian_gap.py` targets the continuous CER gap instead). With a flat
+    ``Beta(1, 1)`` prior, each group's recovery rate has a conjugate ``Beta(rec + 1,
+    n − rec + 1)`` posterior; sampling both gives posteriors for the **gap**
+    (``p_better − p_worse``), the **rate ratio** (``p_worse / p_better``) and the
+    direct probability ``P(p_worse < p_better)`` — a statement a confidence interval
+    cannot make.
+
+    ``worse`` is the disadvantaged group (African), ``better`` the reference
+    (English). Seeded → reproducible. Returns ``{p_worse_mean, p_better_mean,
+    gap_mean, gap_lo, gap_hi, ratio_mean, ratio_lo, ratio_hi, prob_worse_lower,
+    n_draws}`` (95% equal-tailed credible intervals).
+    """
+    rng = random.Random(seed)
+    pw = [rng.betavariate(rec_worse + 1, n_worse - rec_worse + 1)
+          for _ in range(n_draws)]
+    pb = [rng.betavariate(rec_better + 1, n_better - rec_better + 1)
+          for _ in range(n_draws)]
+    gaps = sorted(b - w for w, b in zip(pw, pb))
+    ratios = sorted((w / b) if b > 0 else float("inf") for w, b in zip(pw, pb))
+
+    def _ci(sorted_draws):
+        lo = sorted_draws[int(0.025 * len(sorted_draws))]
+        hi = sorted_draws[int(0.975 * len(sorted_draws))]
+        return lo, hi
+
+    gap_lo, gap_hi = _ci(gaps)
+    ratio_lo, ratio_hi = _ci(ratios)
+    return {"p_worse_mean": mean(pw), "p_better_mean": mean(pb),
+            "gap_mean": mean(gaps), "gap_lo": gap_lo, "gap_hi": gap_hi,
+            "ratio_mean": mean([r for r in ratios if math.isfinite(r)] or [0.0]),
+            "ratio_lo": ratio_lo, "ratio_hi": ratio_hi,
+            "prob_worse_lower": sum(1 for w, b in zip(pw, pb) if w < b) / n_draws,
+            "n_draws": n_draws}

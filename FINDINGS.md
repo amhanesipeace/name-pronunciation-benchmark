@@ -674,7 +674,14 @@ proper (and ethically correct) next step.
   distance**, keeps the gap large and significant (Cliff's δ = +0.81, p ≈
   1.5×10⁻⁸) and the two metrics rank the names almost identically (Spearman ρ =
   0.97) — see [docs/metric_robustness.md](docs/metric_robustness.md). The
-  disparity is in the pronunciations, not the distance formula.
+  disparity is in the pronunciations, not the distance formula. *What that
+  agreement does and does not mean:* a Bland-Altman method-comparison shows the two
+  metrics agree on the **ranking** and the **direction of the gap** but **not on a
+  name's absolute value** — CER reads ~0.15 higher on average, the 95% limits of
+  agreement are wide (≈ [−0.24, +0.55]), and the disagreement grows with the error
+  (≈ 0 for English, ≈ +0.20 on African names). So the robust object is the ordering
+  and the gap, not the absolute CER number — compare within one metric
+  ([docs/bland_altman.md](docs/bland_altman.md)).
 - **Not a metric-severity artefact either.** Dropping exact characters entirely
   and matching on an English-designed phonetic code (**Soundex**) still leaves a
   gap: English names hit their code ~95% of the time, African names ~67% (diff
