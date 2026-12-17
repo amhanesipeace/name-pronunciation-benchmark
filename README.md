@@ -61,6 +61,7 @@ name-pronunciation-benchmark/
   bootstrap_methods.py  robustness: are the reported CIs an artefact of the method? (BCa)
   hodges_lehmann.py     the rank-test shift estimate + distribution-free CI
   bayesian_gap.py       Bayesian-bootstrap posterior for the gap: P(gap>0), P(PS>0.5)
+  bayesian_recovery.py  conjugate Beta-Binomial posterior for the recovery-rate gap + rate ratio
   quantile_gap.py       quantile treatment effect: where in the distribution the gap sits
   predictive_range.py   prediction interval: what CER to expect for the next unseen name
   tail_severity.py      expected shortfall: how bad are the worst names?

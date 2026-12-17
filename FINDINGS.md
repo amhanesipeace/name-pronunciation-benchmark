@@ -507,6 +507,16 @@ CI — the reassuring outcome. The point is not that the Bayesian analysis finds
 anything new, but that a second inferential paradigm reaches the same conclusion
 by a different route (full write-up: [`docs/bayesian_gap.md`](docs/bayesian_gap.md)).
 
+The same posterior lens on the **recovery proportions** (a conjugate Beta-Binomial,
+`bayesian_recovery.py`, the Bayesian counterpart to the Wilson/Newcombe intervals)
+tells the same story: posterior recovery rate ≈ 0.95 for English vs ≈ 0.29 for
+African, a posterior gap of **+0.66** (95% credible interval [+0.51, +0.79]) and a
+posterior **rate ratio of ≈ 0.30** (African names recover at about a third of the
+English rate — the Bayesian echo of the disparate-impact ratio below), with
+P(African recovers less often) **> 0.9999**. Flat prior, so it tracks the
+frequentist intervals; a probabilistic restatement, not a causal claim
+([`docs/bayesian_recovery.md`](docs/bayesian_recovery.md)).
+
 ## Is it the name, or the vendor? (cross-engine agreement)
 
 If the difficulty were just one vendor's quirk, two unrelated systems would fail

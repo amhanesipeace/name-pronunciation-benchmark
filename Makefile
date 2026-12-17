@@ -26,6 +26,7 @@
 #   make equivalence      TOST: is a non-significant gap actually evidence of fairness?
 #   make bootstrap-methods are the reported CIs robust to the bootstrap method (BCa)?
 #   make bayesian         Bayesian-bootstrap posterior for the gap (P(gap>0))
+#   make bayesian-recovery conjugate Beta-Binomial posterior for the recovery-rate gap
 #   make quantile         quantile treatment effect: where in the distribution the gap sits
 #   make predictive-range prediction interval: CER to expect for the next unseen name
 #   make roc              ROC/AUC of CER as an origin classifier + Youden cutoff
@@ -74,7 +75,7 @@ endef
 
 .PHONY: setup gtts gtts-carrier espeak mms mms-carrier errors test all clean \
         sensitivity forest per-language-forest cross-engine length-check influence partial \
-        power taxonomy recovery-threshold fairness equivalence multiplicity bootstrap-methods bayesian \
+        power taxonomy recovery-threshold fairness equivalence multiplicity bootstrap-methods bayesian bayesian-recovery \
         quantile roc ks ecdf-band dominance wasserstein noise-floor metric bland-altman phonetic standardized dispersion spec-curve precision homogeneity origin-variance \
         context concentration profile information-gain recovery-agreement \
         hardest concordance reliability replication hodges tail decompose predictive-range meta summary \
@@ -146,6 +147,9 @@ bootstrap-methods:
 
 bayesian:
 	$(PYTHON) bayesian_gap.py
+
+bayesian-recovery:
+	$(PYTHON) bayesian_recovery.py
 
 quantile:
 	$(PYTHON) quantile_gap.py
@@ -267,6 +271,7 @@ figures:
 	$(PYTHON) multiplicity.py
 	$(PYTHON) bootstrap_methods.py
 	$(PYTHON) bayesian_gap.py
+	$(PYTHON) bayesian_recovery.py
 	$(PYTHON) quantile_gap.py
 	$(PYTHON) roc_origin.py
 	$(PYTHON) ecdf_ks.py

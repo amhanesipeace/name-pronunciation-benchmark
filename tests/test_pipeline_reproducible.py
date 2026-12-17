@@ -611,6 +611,21 @@ def test_partial_association_on_committed_scores():
     assert res["p_both"] < 0.01
 
 
+def test_bayesian_recovery_on_committed_scores():
+    import csv
+    from bayesian_recovery import analyse
+    rows = list(csv.DictReader(open("outputs/scores.csv", encoding="utf-8")))
+    res = analyse(rows, n_draws=20000)
+    p = res["post"]
+    assert res["rec_english"] == 20 and res["n_english"] == 20
+    assert res["rec_african"] == 17 and res["n_african"] == 60
+    # Posterior gap wholly positive; African recovers far less often; ratio well
+    # below the four-fifths mark.
+    assert p["gap_lo"] > 0.3 and p["gap_hi"] < 1.0
+    assert p["prob_worse_lower"] > 0.99
+    assert p["ratio_hi"] < 0.8
+
+
 def test_hardest_names_runs_on_committed_engine_runs():
     import hardest_names as hn
     for d in hn.DEFAULT_RUNS.values():
