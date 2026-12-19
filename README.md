@@ -64,6 +64,7 @@ name-pronunciation-benchmark/
   bayesian_recovery.py  conjugate Beta-Binomial posterior for the recovery-rate gap + rate ratio
   quantile_gap.py       quantile treatment effect: where in the distribution the gap sits
   predictive_range.py   prediction interval: what CER to expect for the next unseen name
+  tolerance_interval.py tolerance bound: what CER ceiling covers most names of a group?
   tail_severity.py      expected shortfall: how bad are the worst names?
   gap_decomposition.py  margin split: is the gap more names failing, or failing worse?
   roc_origin.py         ROC/AUC of CER as an origin classifier + Youden-optimal cutoff

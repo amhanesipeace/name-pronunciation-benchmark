@@ -663,6 +663,20 @@ def test_quadratic_edf_on_committed_scores():
     assert res["ad"]["stat"] > 10.0 and res["ad"]["p"] < 0.01
 
 
+def test_tolerance_interval_on_committed_scores():
+    import csv
+    from tolerance_interval import analyse
+    rows = list(csv.DictReader(open("outputs/scores.csv", encoding="utf-8")))
+    res = analyse(rows)
+    assert res["n_english"] == 20 and res["n_african"] == 60
+    # English 90% content is not certifiable distribution-free at n=20; African is,
+    # and its ceiling sits far above the English normal-model one.
+    assert res["english"]["nonparametric"][0.90]["certifiable"] is False
+    afr90 = res["african"]["nonparametric"][0.90]
+    assert afr90["certifiable"] is True and afr90["bound"] > 0.9
+    assert res["african"]["normal_90"]["bound"] > 5 * res["english"]["normal_90"]["bound"]
+
+
 def test_hardest_names_runs_on_committed_engine_runs():
     import hardest_names as hn
     for d in hn.DEFAULT_RUNS.values():

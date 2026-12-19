@@ -30,6 +30,7 @@
 #   make bayesian-recovery conjugate Beta-Binomial posterior for the recovery-rate gap
 #   make quantile         quantile treatment effect: where in the distribution the gap sits
 #   make predictive-range prediction interval: CER to expect for the next unseen name
+#   make tolerance        tolerance bound: what CER ceiling covers most names of a group?
 #   make roc              ROC/AUC of CER as an origin classifier + Youden cutoff
 #   make ks               Kolmogorov-Smirnov test + ECDF plot of the two distributions
 #   make quadratic-edf    Cramér-von Mises + Anderson-Darling whole-curve two-sample tests
@@ -81,7 +82,7 @@ endef
         power taxonomy recovery-threshold fairness fisher equivalence multiplicity bootstrap-methods bayesian bayesian-recovery \
         quantile roc ks quadratic-edf ecdf-band dominance wasserstein overlap noise-floor metric bland-altman phonetic standardized dispersion spec-curve precision homogeneity origin-variance \
         context concentration profile information-gain recovery-agreement \
-        hardest concordance reliability replication hodges tail decompose predictive-range meta summary \
+        hardest concordance reliability replication hodges tail decompose predictive-range tolerance meta summary \
         validate check-summary validate-dataset claims figures
 
 setup:
@@ -244,6 +245,9 @@ decompose:
 predictive-range:
 	$(PYTHON) predictive_range.py
 
+tolerance:
+	$(PYTHON) tolerance_interval.py
+
 profile:
 	$(PYTHON) error_profile.py --run outputs
 
@@ -321,6 +325,7 @@ figures:
 	$(PYTHON) tail_severity.py
 	$(PYTHON) gap_decomposition.py
 	$(PYTHON) predictive_range.py
+	$(PYTHON) tolerance_interval.py
 	$(PYTHON) meta_analysis.py
 	$(PYTHON) results_summary.py
 	$(PYTHON) error_analysis.py --scores outputs/scores.csv --top 5 --out docs/error_analysis_gtts.md

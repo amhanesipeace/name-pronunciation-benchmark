@@ -1890,6 +1890,67 @@ def cramer_von_mises_test(a: list[float], b: list[float], *,
                                 n_perm=n_perm, seed=seed)
 
 
+def nonparametric_upper_tolerance(values: list[float], *, content: float = 0.90,
+                                  confidence: float = 0.95) -> dict:
+    """Distribution-free one-sided upper *tolerance* bound.
+
+    A third kind of interval, distinct from the two the study already reports. A
+    *confidence* interval bounds a population parameter (the mean gap, Cliff's δ); a
+    *prediction* bound (`predictive_range.py`) bounds the **next single** observation.
+    A *tolerance* bound makes a two-parameter statement about the population itself:
+    "with ``confidence`` we cover at least a proportion ``content`` of the population,"
+    the natural form of a deployment promise ("what CER ceiling holds for most names?").
+
+    Distribution-free, from order statistics: the population fraction below the
+    ``r``-th smallest value is ``Beta(r, n + 1 − r)``-distributed, so ``X_(r)`` is a
+    valid upper tolerance bound iff ``P(Beta(r, n+1−r) ≥ content) ≥ confidence``. The
+    *smallest* such ``r`` gives the tightest certifiable bound. If even the maximum
+    (``r = n``) cannot reach the confidence, the sample is too small to certify this
+    (content, confidence) distribution-free — ``certifiable=False``, ``bound=+inf``,
+    and the confidence attainable at the maximum is reported. Returns ``{certifiable,
+    rank, bound, achieved_confidence, content, confidence, n}``.
+    """
+    from scipy.stats import beta as _beta
+    xs = sorted(values)
+    n = len(xs)
+    out = {"certifiable": False, "rank": n + 1, "bound": math.inf,
+           "achieved_confidence": 0.0, "content": content,
+           "confidence": confidence, "n": n}
+    if n == 0:
+        return out
+    for r in range(1, n + 1):
+        conf = 1.0 - float(_beta.cdf(content, r, n + 1 - r))
+        if conf >= confidence:
+            out.update(certifiable=True, rank=r, bound=xs[r - 1],
+                       achieved_confidence=conf)
+            return out
+    out["achieved_confidence"] = 1.0 - float(_beta.cdf(content, n, 1))
+    return out
+
+
+def normal_upper_tolerance(values: list[float], *, content: float = 0.90,
+                           confidence: float = 0.95) -> dict:
+    """Parametric (normal) one-sided upper tolerance bound — companion to the above.
+
+    The distribution-free bound needs a large sample to certify a high content level;
+    a normal-model bound ``mean + k·sd`` always returns a finite value, at the cost of
+    assuming normality (shaky for this skewed, bounded metric — read it as a rough
+    companion, not the primary statement). Uses the Natrella large-sample approximation
+    to the one-sided tolerance factor ``k``. Returns ``{bound, k, mean, sd, n}``; needs
+    at least two values.
+    """
+    n = len(values)
+    if n < 2:
+        return {"bound": math.inf, "k": math.inf, "mean": 0.0, "sd": 0.0, "n": n}
+    m, s = mean(values), stdev(values)
+    zp = _NORMAL.inv_cdf(content)
+    zg = _NORMAL.inv_cdf(confidence)
+    a = 1 - zg ** 2 / (2 * (n - 1))
+    b = zp ** 2 - zg ** 2 / n
+    k = (zp + math.sqrt(max(zp ** 2 - a * b, 0.0))) / a
+    return {"bound": m + k * s, "k": k, "mean": m, "sd": s, "n": n}
+
+
 def anderson_darling_test(a: list[float], b: list[float], *,
                           n_perm: int = 10000, seed: int = 0) -> dict:
     """Anderson–Darling two-sample statistic with a permutation p-value."""

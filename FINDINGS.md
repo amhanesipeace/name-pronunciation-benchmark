@@ -224,6 +224,21 @@ enormous *predictive spread* — no individual African name can be promised a us
 result, so a system that is "fine on average" can still fail catastrophically on
 the next name ([docs/predictive_range.md](docs/predictive_range.md)).
 
+**A ceiling for *most* names, not just the next one (`tolerance_interval.py`).** The
+prediction bound covers the single next name; a *tolerance* bound makes the two-
+parameter population statement a deployment SLA actually needs — "with 95% confidence,
+at least X% of a group's names stay below this CER." Distribution-free from order
+statistics, with a normal-model companion. For **African** names the 90%/95% upper
+tolerance bound is **CER ≈ 1.4** — the only guarantee is that nine in ten names stay
+below a level at which the transcription is longer and more wrong than the name
+itself; even a lenient 75% content sits at **≈ 0.60**. For **English** the 90% case is
+*not certifiable distribution-free at n=20* (the sample is too small; max attainable
+confidence ≈ 0.88) — a limitation of n, not evidence of fairness — while the 75% bound
+is **≈ 0.0**; the normal-model companion puts the 90/95 ceiling at **≈ 0.05** for
+English vs **≈ 0.90** for African, an ~17× difference. So there is no useful error
+ceiling one can promise for the bulk of African names
+([docs/tolerance_interval.md](docs/tolerance_interval.md)).
+
 **More names failing, or failures being worse? (`gap_decomposition.py`).** The
 recovery-rate and tail-severity findings are two faces of one identity. Writing each
 group's mean CER as `p·c_fail + (1 − p)·c_ok`, the mean gap (≈ 0.363) is **≈ 97% the
