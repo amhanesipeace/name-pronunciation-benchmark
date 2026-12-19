@@ -626,6 +626,19 @@ def test_bayesian_recovery_on_committed_scores():
     assert p["ratio_hi"] < 0.8
 
 
+def test_overlap_on_committed_scores():
+    import csv
+    from overlap import analyse
+    rows = list(csv.DictReader(open("outputs/scores.csv", encoding="utf-8")))
+    res = analyse(rows)
+    assert res["n_english"] == 20 and res["n_african"] == 60
+    # The two CER distributions share little mass, and most African names sit above
+    # the median English name.
+    assert res["ovl"] < 0.35
+    assert res["ovl_min"] <= res["ovl"] <= res["ovl_max"]
+    assert res["u3"] > 0.75
+
+
 def test_hardest_names_runs_on_committed_engine_runs():
     import hardest_names as hn
     for d in hn.DEFAULT_RUNS.values():

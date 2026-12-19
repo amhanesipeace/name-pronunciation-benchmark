@@ -1684,3 +1684,54 @@ def beta_binomial_recovery(rec_worse: int, n_worse: int, rec_better: int,
             "ratio_lo": ratio_lo, "ratio_hi": ratio_hi,
             "prob_worse_lower": sum(1 for w, b in zip(pw, pb) if w < b) / n_draws,
             "n_draws": n_draws}
+
+
+def overlapping_coefficient(a: list[float], b: list[float], *, bins: int = 20) -> float:
+    """Overlapping coefficient (OVL): the shared area of the two histograms.
+
+    The study's two-sample distances each read one *feature* of the separation: KS
+    (`ecdf_ks.py`) the single point of maximum vertical gap between the CDFs, the
+    1-Wasserstein distance (`wasserstein_gap.py`) the horizontal work to align them,
+    Cliff's δ the pairwise dominance. OVL reads a different, directly interpretable
+    one: ``∫ min(f_A, f_B)`` — the fraction of probability mass the two distributions
+    *share*, from 1 (identical) to 0 (disjoint). Its complement ``1 − OVL`` is the
+    separated mass.
+
+    Estimated from normalized histograms on a shared range with ``bins`` equal-width
+    bins: ``sum_k min(h_A[k], h_B[k])``. Like any density-overlap estimate it depends
+    on the bin count, so callers should report a sweep (``overlap.py`` does); it is
+    stable here for ``bins ≳ 12``. Returns 0.0 for an empty input. A *descriptive*
+    separation measure, not a hypothesis test.
+    """
+    if not a or not b:
+        return 0.0
+    lo = min(min(a), min(b))
+    hi = max(max(a), max(b))
+    if hi <= lo:
+        return 1.0
+
+    def _hist(x):
+        counts = [0] * bins
+        for v in x:
+            k = min(bins - 1, int((v - lo) / (hi - lo) * bins))
+            counts[k] += 1
+        return [c / len(x) for c in counts]
+
+    ha, hb = _hist(a), _hist(b)
+    return sum(min(x, y) for x, y in zip(ha, hb))
+
+
+def cohens_u3(values: list[float], reference: list[float]) -> float:
+    """Cohen's U3: the fraction of ``values`` above the *median* of ``reference``.
+
+    A single, plain-language overlap statistic that complements OVL. Where Cliff's δ
+    (and the probability of superiority) average dominance over *all* cross-pairs,
+    U3 fixes one landmark — the reference (English) median — and asks what share of
+    the other group lies above it. At U3 = 0.5 the groups are centred alike; here it
+    reports directly how far the African distribution has shifted past the typical
+    English name. Returns 0.0 for empty input.
+    """
+    if not values or not reference:
+        return 0.0
+    m = median(reference)
+    return sum(1 for v in values if v > m) / len(values)

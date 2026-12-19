@@ -34,6 +34,7 @@
 #   make ecdf-band        DKW simultaneous 95% confidence bands: do the CDFs separate?
 #   make dominance        first-order stochastic dominance: worse at every threshold?
 #   make wasserstein      earth-mover distance: total work to move African CER onto English
+#   make overlap          overlapping coefficient (shared mass) + Cohen's U3
 #   make noise-floor      express the gap in units of the English (instrument) noise floor
 #   make metric           robustness: does the gap survive a different string metric? (Jaro-Winkler)
 #   make bland-altman     agreement: do CER and Jaro-Winkler agree in value, or only rank names alike?
@@ -76,7 +77,7 @@ endef
 .PHONY: setup gtts gtts-carrier espeak mms mms-carrier errors test all clean \
         sensitivity forest per-language-forest cross-engine length-check influence partial \
         power taxonomy recovery-threshold fairness equivalence multiplicity bootstrap-methods bayesian bayesian-recovery \
-        quantile roc ks ecdf-band dominance wasserstein noise-floor metric bland-altman phonetic standardized dispersion spec-curve precision homogeneity origin-variance \
+        quantile roc ks ecdf-band dominance wasserstein overlap noise-floor metric bland-altman phonetic standardized dispersion spec-curve precision homogeneity origin-variance \
         context concentration profile information-gain recovery-agreement \
         hardest concordance reliability replication hodges tail decompose predictive-range meta summary \
         validate check-summary validate-dataset claims figures
@@ -168,6 +169,9 @@ dominance:
 
 wasserstein:
 	$(PYTHON) wasserstein_gap.py
+
+overlap:
+	$(PYTHON) overlap.py
 
 noise-floor:
 	$(PYTHON) noise_floor.py
@@ -278,6 +282,7 @@ figures:
 	$(PYTHON) ecdf_band.py
 	$(PYTHON) stochastic_dominance.py
 	$(PYTHON) wasserstein_gap.py
+	$(PYTHON) overlap.py
 	$(PYTHON) noise_floor.py
 	$(PYTHON) metric_robustness.py
 	$(PYTHON) bland_altman.py

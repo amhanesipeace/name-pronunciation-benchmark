@@ -315,6 +315,19 @@ different regions) that cancels in the mean. This is the magnitude-side view of 
 dominance check, and it is part of why the headline is reported on gTTS
 ([`docs/wasserstein_gap.md`](docs/wasserstein_gap.md)).
 
+**How much the two distributions share (`overlap.py`).** The distances above each
+read one feature of the separation; the complementary reading a reader asks for is
+how much the distributions *overlap*. The overlapping coefficient — the shared area
+of the two histograms, `OVL = ∫ min(f_African, f_English)` — is **≈ 0.22** on the
+committed gTTS run (stable across bin counts 12–25; range 0.18–0.28 over 10–25),
+so the two CER distributions have only about a fifth of their mass in common and
+**≈ 78% is separated**. Put as a single landmark, **Cohen's U3 ≈ 0.83**: about five
+in six African names incur more character error than the *typical* (median) English
+name. These are descriptive restatements of the same separation the significance
+tests establish — in the units of shared mass and of a median crossing, not a new
+claim — and OVL, being a density-overlap estimate, is reported as a bin sweep rather
+than a single point ([`docs/overlap.md`](docs/overlap.md)).
+
 **The gap in units of the instrument's noise floor (`noise_floor.py`).** The English
 names are common, well-covered words, so their residual CER measures the TTS→ASR
 *instrument's* own irreducible error rather than the names — a noise floor. On the

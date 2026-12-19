@@ -71,6 +71,7 @@ name-pronunciation-benchmark/
   ecdf_band.py          DKW simultaneous 95% confidence bands: do the CDFs separate?
   stochastic_dominance.py first-order dominance: is African CER worse at every threshold?
   wasserstein_gap.py    earth-mover distance: total work to move African CER onto English; = mean gap under dominance
+  overlap.py            overlapping coefficient (shared mass of the two CER distributions) + Cohen's U3
   noise_floor.py        express the gap in units of the English (instrument) noise floor: SNR, d', counts above floor
   metric_robustness.py  robustness check: does the gap survive Jaro-Winkler, not just CER?
   bland_altman.py       method agreement: do CER and Jaro-Winkler agree in value, or only rank names alike?
