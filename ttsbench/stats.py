@@ -1796,3 +1796,102 @@ def fisher_exact_2x2(a: int, b: int, c: int, d: int) -> dict:
     out["or_lo"] = math.exp(math.log(orr) - 1.96 * se)
     out["or_hi"] = math.exp(math.log(orr) + 1.96 * se)
     return out
+
+
+def cramer_von_mises_2sample(a: list[float], b: list[float]) -> float:
+    """Two-sample Cramér–von Mises statistic (Anderson 1962).
+
+    The KS test (`ecdf_ks.py`) summarises the gap between the two CDFs by its *single*
+    largest point. The quadratic EDF statistics instead *integrate* the squared gap
+    over the whole support, so they use the entire curve and are more powerful against
+    differences spread through the body of the distribution rather than concentrated at
+    one point. This is the Cramér–von Mises member, in the exact closed form SciPy uses
+    (``cramervonmises_2samp``): with combined midranks, ``U = n·Σ(r_i − i)² +
+    m·Σ(s_j − j)²`` and ``T = U / (n·m·N) − (4·n·m − 1) / (6·N)`` where ``N = n + m``.
+
+    Returns ``T`` (larger = more separated); 0.0 if either sample is empty. Pair with
+    a permutation test for a p-value (:func:`cramer_von_mises_test`).
+    """
+    n, m = len(a), len(b)
+    if n == 0 or m == 0:
+        return 0.0
+    ranks = rankdata(list(a) + list(b))
+    ra = sorted(ranks[:n])
+    rb = sorted(ranks[n:])
+    N = n + m
+    u = (n * sum((ra[i] - (i + 1)) ** 2 for i in range(n))
+         + m * sum((rb[j] - (j + 1)) ** 2 for j in range(m)))
+    return u / (n * m * N) - (4 * n * m - 1) / (6 * N)
+
+
+def anderson_darling_2sample(a: list[float], b: list[float]) -> float:
+    """Two-sample Anderson–Darling statistic (Scholz–Stephens 1987, midrank A²akN).
+
+    The tail-weighted cousin of Cramér–von Mises: it integrates the squared CDF gap
+    with a ``1 / [H(1 − H)]`` weight that up-weights the two tails, so it is the more
+    sensitive of the quadratic EDF statistics when the distributions differ most where
+    the data are sparse. Returns the raw ``A²akN`` (the Scholz–Stephens k-sample
+    statistic with the midrank tie correction, here k = 2); larger = more separated,
+    ≈ its degrees of freedom under the null. Pair with a permutation test
+    (:func:`anderson_darling_test`); the permutation p-value is invariant to the extra
+    standardization SciPy's ``anderson_ksamp`` applies on top of this. 0.0 if either
+    sample is empty.
+    """
+    if not a or not b:
+        return 0.0
+    samples = [list(a), list(b)]
+    big_n = sum(len(s) for s in samples)
+    values = sorted(set(a) | set(b))
+    a2 = 0.0
+    for s in samples:
+        ni = len(s)
+        total = 0.0
+        m_ij = 0   # count in this sample ≤ current value
+        b_j = 0    # count in pooled sample ≤ current value
+        for z in values:
+            l_j = sum(1 for ss in samples for v in ss if v == z)  # pooled multiplicity
+            f_ij = sum(1 for v in s if v == z)
+            m_ij += f_ij
+            b_j += l_j
+            ma = m_ij - f_ij / 2.0   # midrank count in sample
+            ba = b_j - l_j / 2.0     # midrank count in pooled
+            denom = ba * (big_n - ba) - big_n * l_j / 4.0
+            if 0 < ba < big_n and denom != 0:
+                total += l_j * (big_n * ma - ni * ba) ** 2 / denom
+        a2 += total / ni
+    return a2 * (big_n - 1) / (big_n * big_n)
+
+
+def edf_permutation_test(a: list[float], b: list[float], stat, *,
+                         n_perm: int = 10000, seed: int = 0) -> dict:
+    """Permutation p-value for a two-sample EDF statistic ``stat(a, b)``.
+
+    Under the null that the two samples come from one distribution, the group labels
+    are exchangeable: pool, reshuffle ``n_perm`` times, and count how often a permuted
+    statistic is at least as large as the observed one. ``(b+1)/(m+1)`` correction,
+    seeded → reproducible. Returns ``{stat, p, n_perm}``.
+    """
+    obs = stat(a, b)
+    pooled = list(a) + list(b)
+    n = len(a)
+    rng = random.Random(seed)
+    at_least = 0
+    for _ in range(n_perm):
+        rng.shuffle(pooled)
+        if stat(pooled[:n], pooled[n:]) >= obs - 1e-12:
+            at_least += 1
+    return {"stat": obs, "p": (at_least + 1) / (n_perm + 1), "n_perm": n_perm}
+
+
+def cramer_von_mises_test(a: list[float], b: list[float], *,
+                          n_perm: int = 10000, seed: int = 0) -> dict:
+    """Cramér–von Mises two-sample statistic with a permutation p-value."""
+    return edf_permutation_test(a, b, cramer_von_mises_2sample,
+                                n_perm=n_perm, seed=seed)
+
+
+def anderson_darling_test(a: list[float], b: list[float], *,
+                          n_perm: int = 10000, seed: int = 0) -> dict:
+    """Anderson–Darling two-sample statistic with a permutation p-value."""
+    return edf_permutation_test(a, b, anderson_darling_2sample,
+                                n_perm=n_perm, seed=seed)

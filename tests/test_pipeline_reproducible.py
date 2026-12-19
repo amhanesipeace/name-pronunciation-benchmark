@@ -652,6 +652,17 @@ def test_fisher_recovery_on_committed_scores():
     assert res["odds_ratio"] > 20 and res["or_lo"] > 1
 
 
+def test_quadratic_edf_on_committed_scores():
+    import csv
+    from quadratic_edf import analyse
+    rows = list(csv.DictReader(open("outputs/scores.csv", encoding="utf-8")))
+    res = analyse(rows, n_perm=2000)
+    assert res["n_english"] == 20 and res["n_african"] == 60
+    # Both whole-curve statistics are large and far beyond label-shuffling.
+    assert res["cvm"]["stat"] > 2.0 and res["cvm"]["p"] < 0.01
+    assert res["ad"]["stat"] > 10.0 and res["ad"]["p"] < 0.01
+
+
 def test_hardest_names_runs_on_committed_engine_runs():
     import hardest_names as hn
     for d in hn.DEFAULT_RUNS.values():

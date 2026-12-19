@@ -276,6 +276,18 @@ with the gap widest at CER ≈ 0.11.
 immediately while the African curve climbs slowly, the maximum gap D = 0.82 marked
 at CER ≈ 0.11.](docs/ecdf_ks.png)
 
+**The whole curve, not one point (`quadratic_edf.py`).** KS summarises the CDF gap by
+its single largest value. The quadratic EDF statistics integrate the *squared* gap
+over the whole support, so they use the entire curve: **Cramér–von Mises** (uniform
+weight, body-sensitive) gives **T ≈ 3.37** (permutation p ≈ 1×10⁻⁴, its floor at
+10,000 relabelings; SciPy's analytic asymptotic p ≈ 9×10⁻⁹), and **Anderson–Darling**
+(a tail-up-weighting `1/[H(1−H)]` weight) gives **A²akN ≈ 24.5** (permutation p
+≈ 1×10⁻⁴). Both agree with KS that the
+distributions differ — and because they read the whole curve, including the tails,
+rather than one location, the finding does not depend on *where* the CDFs are
+compared. These are more views of the same separation the other tests establish, not
+independent evidence ([`docs/quadratic_edf.md`](docs/quadratic_edf.md)).
+
 **A simultaneous confidence band, not just a point (`ecdf_band.py`).** The KS
 statistic is the gap at one point; the companion question is whether the *whole*
 distributions are distinguishable once sampling error is accounted for everywhere at

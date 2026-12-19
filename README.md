@@ -68,6 +68,7 @@ name-pronunciation-benchmark/
   gap_decomposition.py  margin split: is the gap more names failing, or failing worse?
   roc_origin.py         ROC/AUC of CER as an origin classifier + Youden-optimal cutoff
   ecdf_ks.py            Kolmogorov-Smirnov test + ECDF plot of the two CER distributions
+  quadratic_edf.py      Cramér-von Mises + Anderson-Darling: whole-curve EDF tests (vs KS's single point)
   ecdf_band.py          DKW simultaneous 95% confidence bands: do the CDFs separate?
   stochastic_dominance.py first-order dominance: is African CER worse at every threshold?
   wasserstein_gap.py    earth-mover distance: total work to move African CER onto English; = mean gap under dominance

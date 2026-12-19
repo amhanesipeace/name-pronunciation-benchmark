@@ -32,6 +32,7 @@
 #   make predictive-range prediction interval: CER to expect for the next unseen name
 #   make roc              ROC/AUC of CER as an origin classifier + Youden cutoff
 #   make ks               Kolmogorov-Smirnov test + ECDF plot of the two distributions
+#   make quadratic-edf    Cramér-von Mises + Anderson-Darling whole-curve two-sample tests
 #   make ecdf-band        DKW simultaneous 95% confidence bands: do the CDFs separate?
 #   make dominance        first-order stochastic dominance: worse at every threshold?
 #   make wasserstein      earth-mover distance: total work to move African CER onto English
@@ -78,7 +79,7 @@ endef
 .PHONY: setup gtts gtts-carrier espeak mms mms-carrier errors test all clean \
         sensitivity forest per-language-forest cross-engine length-check influence partial \
         power taxonomy recovery-threshold fairness fisher equivalence multiplicity bootstrap-methods bayesian bayesian-recovery \
-        quantile roc ks ecdf-band dominance wasserstein overlap noise-floor metric bland-altman phonetic standardized dispersion spec-curve precision homogeneity origin-variance \
+        quantile roc ks quadratic-edf ecdf-band dominance wasserstein overlap noise-floor metric bland-altman phonetic standardized dispersion spec-curve precision homogeneity origin-variance \
         context concentration profile information-gain recovery-agreement \
         hardest concordance reliability replication hodges tail decompose predictive-range meta summary \
         validate check-summary validate-dataset claims figures
@@ -164,6 +165,9 @@ roc:
 
 ks:
 	$(PYTHON) ecdf_ks.py
+
+quadratic-edf:
+	$(PYTHON) quadratic_edf.py
 
 ecdf-band:
 	$(PYTHON) ecdf_band.py
@@ -284,6 +288,7 @@ figures:
 	$(PYTHON) quantile_gap.py
 	$(PYTHON) roc_origin.py
 	$(PYTHON) ecdf_ks.py
+	$(PYTHON) quadratic_edf.py
 	$(PYTHON) ecdf_band.py
 	$(PYTHON) stochastic_dominance.py
 	$(PYTHON) wasserstein_gap.py
