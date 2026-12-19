@@ -639,6 +639,19 @@ def test_overlap_on_committed_scores():
     assert res["u3"] > 0.75
 
 
+def test_fisher_recovery_on_committed_scores():
+    import csv
+    from fisher_recovery import analyse
+    rows = list(csv.DictReader(open("outputs/scores.csv", encoding="utf-8")))
+    res = analyse(rows)
+    assert res["rec_english"] == 20 and res["n_english"] == 20
+    assert res["rec_african"] == 17 and res["n_african"] == 60
+    # Zero English-failure cell; exact test extreme; corrected OR large and finite.
+    assert res["zero_cell"] is True
+    assert res["p_two_sided"] < 1e-6
+    assert res["odds_ratio"] > 20 and res["or_lo"] > 1
+
+
 def test_hardest_names_runs_on_committed_engine_runs():
     import hardest_names as hn
     for d in hn.DEFAULT_RUNS.values():

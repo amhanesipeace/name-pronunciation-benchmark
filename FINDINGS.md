@@ -397,6 +397,17 @@ recovered, 22% replaced by English words, 50% garbled](docs/error_taxonomy.png)
   modelling gap; and English sits at the 100% recovery ceiling, so the DI interval is
   driven by the African group's uncertainty
   ([`docs/fairness_metrics.md`](docs/fairness_metrics.md)).
+- **Exact, not approximate (`fisher_recovery.py`).** The recovery table has a *zero
+  cell* — 0 of 20 English names fail to recover — which is exactly where the χ²/normal
+  approximations behind the intervals above, and the sample odds ratio (→ ∞), misfire.
+  **Fisher's exact test** conditions on the margins and sums hypergeometric
+  probabilities with no large-sample assumption: **p ≈ 4.5×10⁻⁹** (two-sided). The raw
+  odds ratio is infinite, so a finite **Haldane–Anscombe** estimate is reported — **OR
+  ≈ 102**, Woolf 95% interval [≈ 6, ≈ 1800] (English names have ~100× the odds of
+  recovering). The exact *p* is the robust statement; the corrected OR and its wide
+  interval are an approximate, readable companion, wide precisely because one cell is
+  empty — read the magnitude as "very large," not to three figures
+  ([`docs/fisher_recovery.md`](docs/fisher_recovery.md)).
 - Of the African names that were *not* recovered, **at least 30%** were replaced
   by ordinary English words/phrases (*Adebayo* → "At a bail", *Folake* → "For
   Locker", *Olumide* → "All you might", *Segun* → "second") rather than a novel

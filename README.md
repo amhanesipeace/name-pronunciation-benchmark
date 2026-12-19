@@ -91,6 +91,7 @@ name-pronunciation-benchmark/
   error_taxonomy.py     how names fail: recovered / English-substitution / garble
   recovery_threshold.py robustness: does the recovery gap survive the CER cutoff?
   fairness_metrics.py   recovery gap as disparate impact + four-fifths rule + parity
+  fisher_recovery.py    Fisher's exact test + odds ratio for the recovery 2×2 (exact, zero-cell-safe)
   error_profile.py      decompose CER into substitutions / deletions / insertions
   comparison_charts.py  engine-comparison + carrier-effect bars (from scores)
   context_effect.py     does a carrier sentence narrow or close the gTTS gap? (paired)

@@ -1735,3 +1735,64 @@ def cohens_u3(values: list[float], reference: list[float]) -> float:
         return 0.0
     m = median(reference)
     return sum(1 for v in values if v > m) / len(values)
+
+
+def fisher_exact_2x2(a: int, b: int, c: int, d: int) -> dict:
+    """Fisher's exact test + odds ratio for a 2×2 table ``[[a, b], [c, d]]``.
+
+    The recovery disparity already has large-sample treatments — Wilson/Newcombe
+    intervals and a risk-ratio (`fairness_metrics.py`), a χ²-flavoured permutation
+    elsewhere. But the committed recovery table has a **zero cell** (0 English names
+    fail to recover), which is exactly where the normal/χ² approximations and the
+    sample odds ratio (``a·d / b·c`` → infinite) break down. Fisher's exact test
+    conditions on the margins and sums exact hypergeometric probabilities, so it needs
+    no large-sample approximation and no non-empty-cell assumption.
+
+    Rows are the two groups, columns the binary outcome; here
+    ``[[recovered_ref, failed_ref], [recovered_worse, failed_worse]]``. Returns:
+
+      - ``p_two_sided`` — sum of all tables (same margins) no more probable than the
+        observed one (the conventional two-sided convention);
+      - ``p_greater`` — one-sided probability of a table at least as extreme in the
+        direction of the observed association;
+      - ``odds_ratio`` — the **Haldane–Anscombe** estimate ``(a+½)(d+½)/((b+½)(c+½))``,
+        a finite stand-in because the raw OR is infinite with the zero cell;
+      - ``or_lo`` / ``or_hi`` — a Woolf (log-OR ± 1.96·SE) 95% interval on that
+        corrected estimate — an *approximate companion*, not the exact conditional
+        interval;
+      - ``zero_cell`` — whether any cell is 0 (why the exact test is the right call).
+
+    Pure ``math.comb``; deterministic.
+    """
+    n = a + b + c + d
+    r1 = a + b
+    c1 = a + c
+    out = {"p_two_sided": 1.0, "p_greater": 1.0, "odds_ratio": float("inf"),
+           "or_lo": 0.0, "or_hi": float("inf"),
+           "zero_cell": min(a, b, c, d) == 0, "n": n}
+    if n == 0 or r1 == 0 or c1 == 0 or r1 == n or c1 == n:
+        return out
+
+    def _p(k: int) -> float:
+        return math.comb(r1, k) * math.comb(n - r1, c1 - k) / math.comb(n, c1)
+
+    lo = max(0, c1 - (n - r1))
+    hi = min(r1, c1)
+    probs = {k: _p(k) for k in range(lo, hi + 1)}
+    p_obs = probs[a]
+    out["p_two_sided"] = min(1.0, sum(p for p in probs.values()
+                                      if p <= p_obs * (1 + 1e-9)))
+    # One-sided toward the observed direction: more of the association seen in cell a.
+    expected = r1 * c1 / n
+    if a >= expected:
+        out["p_greater"] = sum(p for k, p in probs.items() if k >= a)
+    else:
+        out["p_greater"] = sum(p for k, p in probs.items() if k <= a)
+
+    aa, bb, cc, dd = a + 0.5, b + 0.5, c + 0.5, d + 0.5
+    orr = (aa * dd) / (bb * cc)
+    se = math.sqrt(1 / aa + 1 / bb + 1 / cc + 1 / dd)
+    out["odds_ratio"] = orr
+    out["or_lo"] = math.exp(math.log(orr) - 1.96 * se)
+    out["or_hi"] = math.exp(math.log(orr) + 1.96 * se)
+    return out
