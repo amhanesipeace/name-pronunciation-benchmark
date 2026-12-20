@@ -447,6 +447,15 @@ recovered, 22% replaced by English words, 50% garbled](docs/error_taxonomy.png)
   interval are an approximate, readable companion, wide precisely because one cell is
   empty — read the magnitude as "very large," not to three figures
   ([`docs/fisher_recovery.md`](docs/fisher_recovery.md)).
+- **How many names from the edge? (`fragility.py`).** A concrete restatement of that
+  robustness: the **fragility index** is **9** — either 9 of the 20 English names would
+  have to flip from recovered to failed, or 32 of the 43 failed African names would
+  have to flip to recovered, before the Fisher test loses significance at α = 0.05. The
+  result is not balanced on a knife's edge. Honest caveat: the fragility index is a
+  known-imperfect metric (strongly correlated with the p-value and sample size, and the
+  9-vs-32 asymmetry mostly reflects the small English arm), so it is an intuitive
+  illustration, not evidence beyond the exact test
+  ([`docs/fragility.md`](docs/fragility.md)).
 - Of the African names that were *not* recovered, **at least 30%** were replaced
   by ordinary English words/phrases (*Adebayo* → "At a bail", *Folake* → "For
   Locker", *Olumide* → "All you might", *Segun* → "second") rather than a novel

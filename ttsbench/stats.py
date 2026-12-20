@@ -1958,6 +1958,61 @@ def anderson_darling_test(a: list[float], b: list[float], *,
                                 n_perm=n_perm, seed=seed)
 
 
+def fragility_index(a: int, b: int, c: int, d: int, *, alpha: float = 0.05) -> dict:
+    """Fragility index of a significant 2×2 result (Walsh et al. 2014).
+
+    How many individual outcomes would have to be reclassified before a significant
+    association (Fisher's exact, two-sided) is no longer significant at ``alpha``? The
+    index is that minimum count — a concrete, sample-size-aware restatement of
+    robustness ("how many names from the edge of significance?"). Each flip keeps a
+    row's total fixed (moves one subject between the two outcome columns) and pushes the
+    table toward the null; both rows' toward-null directions are searched and the
+    smaller count is returned.
+
+    Table ``[[a, b], [c, d]]`` with rows = groups, columns = outcome (here
+    ``[[recovered_ref, failed_ref], [recovered_worse, failed_worse]]``). Returns
+    ``{start_p, index, direction, end_p, index_reference, index_worse}`` where
+    ``direction`` names the cheaper path and ``index`` its flip count, while
+    ``index_reference`` / ``index_worse`` give both paths' counts for transparency
+    (``None`` if a path cannot reach ``alpha``). If the result is already
+    non-significant, ``index = 0``.
+
+    Honest caveat (documented in the literature): the fragility index is strongly
+    correlated with the p-value and the sample size, so it is an intuitive robustness
+    *illustration*, not independent evidence beyond the exact test itself.
+    """
+    start_p = fisher_exact_2x2(a, b, c, d)["p_two_sided"]
+    if start_p >= alpha:
+        return {"start_p": start_p, "index": 0, "direction": "none", "end_p": start_p,
+                "index_reference": 0, "index_worse": 0}
+
+    def _walk(a0, b0, c0, d0, step):
+        """Flip one subject per step toward the null until p ≥ alpha."""
+        aa, bb, cc, dd = a0, b0, c0, d0
+        for k in range(1, (a0 + b0 + c0 + d0) + 1):
+            aa, bb, cc, dd = step(aa, bb, cc, dd)
+            if min(aa, bb, cc, dd) < 0:
+                return None, None
+            p = fisher_exact_2x2(aa, bb, cc, dd)["p_two_sided"]
+            if p >= alpha:
+                return k, p
+        return None, None
+
+    # Toward null: reference group recovers less (a→a-1,b→b+1), or worse group recovers
+    # more (c→c+1,d→d-1).
+    k_ref, p_ref = _walk(a, b, c, d, lambda a, b, c, d: (a - 1, b + 1, c, d))
+    k_worse, p_worse = _walk(a, b, c, d, lambda a, b, c, d: (a, b, c + 1, d - 1))
+
+    base = {"start_p": start_p, "index_reference": k_ref, "index_worse": k_worse}
+    candidates = [(k, p, name) for k, p, name in
+                  ((k_ref, p_ref, "reference_failures"),
+                   (k_worse, p_worse, "worse_recoveries")) if k is not None]
+    if not candidates:
+        return {**base, "index": None, "direction": "none", "end_p": None}
+    k, p, name = min(candidates, key=lambda t: t[0])
+    return {**base, "index": k, "direction": name, "end_p": p}
+
+
 def e_value(rr: float) -> float:
     """E-value for an observed risk ratio (VanderWeele & Ding 2017).
 

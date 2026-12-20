@@ -702,6 +702,18 @@ def test_e_value_on_committed_scores():
     assert "e_recovery" in res and res["e_recovery"] > 4.0
 
 
+def test_fragility_on_committed_scores():
+    import csv
+    from fragility import analyse
+    rows = list(csv.DictReader(open("outputs/scores.csv", encoding="utf-8")))
+    res = analyse(rows)
+    assert res["rec_english"] == 20 and res["rec_african"] == 17
+    # Nine outcome flips (the cheaper, English-arm path) are needed to lose
+    # significance; the result is not on a knife's edge.
+    assert res["index"] == 9
+    assert res["end_p"] >= 0.05 and res["start_p"] < 1e-6
+
+
 def test_hardest_names_runs_on_committed_engine_runs():
     import hardest_names as hn
     for d in hn.DEFAULT_RUNS.values():
