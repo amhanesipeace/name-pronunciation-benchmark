@@ -32,6 +32,7 @@
 #   make predictive-range prediction interval: CER to expect for the next unseen name
 #   make tolerance        tolerance bound: what CER ceiling covers most names of a group?
 #   make roc              ROC/AUC of CER as an origin classifier + Youden cutoff
+#   make brunner          Brunner-Munzel test: generalized Wilcoxon robust to unequal shapes
 #   make ks               Kolmogorov-Smirnov test + ECDF plot of the two distributions
 #   make quadratic-edf    Cramér-von Mises + Anderson-Darling whole-curve two-sample tests
 #   make ecdf-band        DKW simultaneous 95% confidence bands: do the CDFs separate?
@@ -80,7 +81,7 @@ endef
 .PHONY: setup gtts gtts-carrier espeak mms mms-carrier errors test all clean \
         sensitivity forest per-language-forest cross-engine length-check influence partial \
         power taxonomy recovery-threshold fairness fisher equivalence multiplicity bootstrap-methods bayesian bayesian-recovery \
-        quantile roc ks quadratic-edf ecdf-band dominance wasserstein overlap noise-floor metric bland-altman phonetic standardized dispersion spec-curve precision homogeneity origin-variance \
+        quantile roc brunner ks quadratic-edf ecdf-band dominance wasserstein overlap noise-floor metric bland-altman phonetic standardized dispersion spec-curve precision homogeneity origin-variance \
         context concentration profile information-gain recovery-agreement \
         hardest concordance reliability replication hodges tail decompose predictive-range tolerance meta summary \
         validate check-summary validate-dataset claims figures
@@ -163,6 +164,9 @@ quantile:
 
 roc:
 	$(PYTHON) roc_origin.py
+
+brunner:
+	$(PYTHON) brunner_munzel.py
 
 ks:
 	$(PYTHON) ecdf_ks.py
@@ -291,6 +295,7 @@ figures:
 	$(PYTHON) bayesian_recovery.py
 	$(PYTHON) quantile_gap.py
 	$(PYTHON) roc_origin.py
+	$(PYTHON) brunner_munzel.py
 	$(PYTHON) ecdf_ks.py
 	$(PYTHON) quadratic_edf.py
 	$(PYTHON) ecdf_band.py

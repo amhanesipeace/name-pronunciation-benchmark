@@ -281,6 +281,18 @@ top-left corner, AUC 0.91, with a Youden-optimal cutoff at CER ≥
   line was not doing hidden work (full write-up:
   [`docs/roc_origin.md`](docs/roc_origin.md)).
 
+**The rank test, without the equal-shape assumption (`brunner_munzel.py`).** The
+headline Mann-Whitney U test has a null of *identical* distributions, but the two CER
+distributions differ grossly in shape — English SD ≈ 0.025 vs African SD ≈ 0.33, a
+~13× scale gap — so that assumption is strained and the Mann-Whitney p-value need not
+be calibrated. The **Brunner–Munzel** test (Brunner & Munzel 2000) estimates the same
+relative effect `p = P(English < African)` with a variance valid under unequal shapes,
+referred to a Satterthwaite *t*. It agrees: relative effect **0.91** (robust 95% CI
+**[0.86, 0.96]**, df ≈ 63), statistic ≈ −15.9, two-sided **p ≈ 1×10⁻²³**. The estimate
+and CI coincide with the probability of superiority and its bootstrap CI, so the
+headline is not an artefact of Mann-Whitney's equal-distribution assumption — the same
+finding by a more robust route ([`docs/brunner_munzel.md`](docs/brunner_munzel.md)).
+
 **A distributional test to match.** Mann-Whitney asks about ranks; the two-sample
 **Kolmogorov-Smirnov** test (`ecdf_ks.py`) asks whether the two CER distributions
 differ at all — in location, spread or shape — through the largest gap between

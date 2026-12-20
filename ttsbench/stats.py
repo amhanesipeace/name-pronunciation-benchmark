@@ -1956,3 +1956,59 @@ def anderson_darling_test(a: list[float], b: list[float], *,
     """Anderson–Darling two-sample statistic with a permutation p-value."""
     return edf_permutation_test(a, b, anderson_darling_2sample,
                                 n_perm=n_perm, seed=seed)
+
+
+def brunner_munzel(x: list[float], y: list[float]) -> dict:
+    """Brunner–Munzel test: the generalized Wilcoxon that allows unequal shapes.
+
+    The headline uses the **Mann-Whitney U** test, whose null hypothesis is that the
+    two samples come from the *same* distribution — exchangeable labels. That is a
+    strong assumption here: the English CER is a near-degenerate spike (SD ≈ 0.025)
+    while the African CER is broadly spread (SD ≈ 0.33), a ~13× scale difference, so
+    the groups plainly differ in shape, not only location, even if they were
+    "equivalent". Under such heteroscedasticity the Mann-Whitney p-value can be
+    miscalibrated. The **Brunner–Munzel** test (Brunner & Munzel 2000) targets the same
+    estimand — the relative effect ``p = P(X > Y) + ½·P(X = Y)`` — but with a variance
+    estimate that is valid **without** assuming equal distributions, and a
+    Satterthwaite-style ``t`` reference. It is the assumption-appropriate version of the
+    headline rank test, and the relative effect it estimates is exactly the probability
+    of superiority (`probability_of_superiority`), now with a heteroscedasticity-robust
+    confidence interval.
+
+    ``x`` is the focal group (African), ``y`` the reference (English). The statistic and
+    p-values follow SciPy's ``brunnermunzel`` convention (``p_greater`` is the one-sided
+    test that ``x`` tends to exceed ``y``). Returns ``{statistic, df, p_two_sided,
+    p_greater, p_less, relative_effect, se, ci_lo, ci_hi, n_x, n_y}``. Needs ≥ 2 per
+    group with non-degenerate placement variance; otherwise zeros.
+    """
+    from scipy.stats import t as _t
+    nx, ny = len(x), len(y)
+    out = {"statistic": 0.0, "df": 0.0, "p_two_sided": 1.0, "p_greater": 1.0,
+           "p_less": 1.0, "relative_effect": 0.5, "se": 0.0, "ci_lo": 0.0,
+           "ci_hi": 1.0, "n_x": nx, "n_y": ny}
+    if nx < 2 or ny < 2:
+        return out
+    n = nx + ny
+    rc = rankdata(list(x) + list(y))
+    rcx, rcy = rc[:nx], rc[nx:]
+    rx, ry = rankdata(list(x)), rankdata(list(y))
+    rcx_m, rcy_m = sum(rcx) / nx, sum(rcy) / ny
+    rx_m, ry_m = sum(rx) / nx, sum(ry) / ny
+    sx = sum((rcx[i] - rx[i] - rcx_m + rx_m) ** 2 for i in range(nx)) / (nx - 1)
+    sy = sum((rcy[j] - ry[j] - rcy_m + ry_m) ** 2 for j in range(ny)) / (ny - 1)
+    pooled = nx * sx + ny * sy
+    if pooled <= 0:
+        return out
+    w = nx * ny * (rcy_m - rcx_m) / (n * math.sqrt(pooled))
+    df = pooled ** 2 / ((nx * sx) ** 2 / (nx - 1) + (ny * sy) ** 2 / (ny - 1))
+    p_hat = (rcx_m - (nx + 1) / 2) / ny          # P(X > Y) + ½·P(X = Y)
+    se = math.sqrt(pooled) / (nx * ny)
+    tcrit = _t.ppf(0.975, df)
+    out.update(statistic=w, df=df,
+               p_two_sided=2 * _t.cdf(-abs(w), df),
+               p_greater=float(_t.cdf(w, df)),     # x stochastically greater than y
+               p_less=float(_t.sf(w, df)),
+               relative_effect=p_hat, se=se,
+               ci_lo=max(0.0, p_hat - tcrit * se),
+               ci_hi=min(1.0, p_hat + tcrit * se))
+    return out

@@ -677,6 +677,19 @@ def test_tolerance_interval_on_committed_scores():
     assert res["african"]["normal_90"]["bound"] > 5 * res["english"]["normal_90"]["bound"]
 
 
+def test_brunner_munzel_on_committed_scores():
+    import csv
+    from brunner_munzel import analyse
+    rows = list(csv.DictReader(open("outputs/scores.csv", encoding="utf-8")))
+    res = analyse(rows)
+    assert res["n_english"] == 20 and res["n_african"] == 60
+    # Same ~0.91 relative effect as the probability of superiority, now with a
+    # heteroscedasticity-robust CI clear of 0.5, and overwhelming significance.
+    assert 0.88 < res["relative_effect"] < 0.94
+    assert res["ci_lo"] > 0.8
+    assert res["p_two_sided"] < 1e-6
+
+
 def test_hardest_names_runs_on_committed_engine_runs():
     import hardest_names as hn
     for d in hn.DEFAULT_RUNS.values():
