@@ -86,6 +86,7 @@ name-pronunciation-benchmark/
   orthography_confound.py robustness check: is the gap just exotic spelling?
   influence.py          robustness check: is the gap driven by one language/name?
   partial_association.py partial rank corr: does origin predict CER after adjusting for length AND spelling at once?
+  e_value.py            E-value: how strong an unmeasured confounder would need to be to explain the gap away
   power_analysis.py     subsampling power: how small a sample still detects the gap?
   precision_analysis.py subsampling precision: how many names pin the effect size down?
   language_homogeneity.py Kruskal-Wallis: are the 3 African languages poolable?

@@ -1958,6 +1958,38 @@ def anderson_darling_test(a: list[float], b: list[float], *,
                                 n_perm=n_perm, seed=seed)
 
 
+def e_value(rr: float) -> float:
+    """E-value for an observed risk ratio (VanderWeele & Ding 2017).
+
+    A sensitivity analysis for unmeasured confounding: the minimum strength of
+    association (on the risk-ratio scale) that an unmeasured confounder would need to
+    have with *both* the exposure (name origin) and the outcome (mispronunciation), to
+    fully explain away an observed association of ``rr``. Larger E-value ⇒ only a
+    stronger (less plausible) hidden confounder could nullify the finding.
+
+    ``E = RR* + sqrt(RR*·(RR* − 1))`` where ``RR* = max(rr, 1/rr) ≥ 1`` (protective and
+    harmful ratios are symmetric on this scale). ``rr = 1`` → E = 1 (no association to
+    explain). Non-positive or non-finite ``rr`` → +inf.
+    """
+    if not math.isfinite(rr) or rr <= 0:
+        return math.inf
+    r = max(rr, 1.0 / rr)
+    return r + math.sqrt(r * (r - 1.0))
+
+
+def smd_to_risk_ratio(d: float) -> float:
+    """Approximate risk ratio from a standardized mean difference (VanderWeele-Ding).
+
+    The E-value is defined on the risk-ratio scale; for a continuous outcome a
+    standardized mean difference ``d`` (Cohen's d / Hedges' g) maps to an approximate
+    RR via ``exp(0.91·|d|)`` (the logistic approximation used in VanderWeele & Ding
+    2017). Lets a continuous effect size feed :func:`e_value` without dichotomizing the
+    outcome — needed here because the recovery risk ratio has an empty English-failure
+    cell and is formally infinite.
+    """
+    return math.exp(0.91 * abs(d))
+
+
 def brunner_munzel(x: list[float], y: list[float]) -> dict:
     """Brunner–Munzel test: the generalized Wilcoxon that allows unequal shapes.
 

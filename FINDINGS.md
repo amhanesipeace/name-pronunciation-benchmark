@@ -736,6 +736,17 @@ proper (and ethically correct) next step.
   *measured* confounds and is **not** a causal claim — above all it cannot rule out
   name frequency / training exposure, the mechanism still only asserted here (see
   [docs/partial_association.md](docs/partial_association.md)).
+- **How strong would a hidden confounder have to be? (`e_value.py`).** The checks above
+  rule out the *measured* confounds; the **E-value** (VanderWeele & Ding 2017) bounds
+  the *unmeasured* ones — the minimum risk-ratio association a hidden confounder would
+  need with **both** origin and CER to explain the gap away. From the standardized
+  effect (Hedges' g ≈ 1.25 → approx RR ≈ 3.1) the **E-value is ≈ 5.7**, and even the
+  conservative 95%-CI bound gives **≈ 3.2** (the recovery rate ratio gives ≈ 6.5). So a
+  confounder would have to be implausibly strong to be the whole story — which does
+  **not** close the question for the frequency/exposure mechanism (common names are
+  plausibly both more training-frequent *and* easier), but does quantify how large that
+  effect would need to be. A sensitivity analysis about the gap, not a causal claim
+  ([docs/e_value.md](docs/e_value.md)).
 - **Not one outlier.** Leave-one-language-out keeps the pooled gap large and
   significant whichever African language is removed (Cliff's δ = +0.79 to +0.87,
   p ≤ 1×10⁻⁷), and a leave-one-name-out jackknife moves δ by at most 0.015 (range

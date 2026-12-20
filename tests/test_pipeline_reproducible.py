@@ -690,6 +690,18 @@ def test_brunner_munzel_on_committed_scores():
     assert res["p_two_sided"] < 1e-6
 
 
+def test_e_value_on_committed_scores():
+    import csv
+    from e_value import analyse
+    rows = list(csv.DictReader(open("outputs/scores.csv", encoding="utf-8")))
+    res = analyse(rows)
+    assert res["n_english"] == 20 and res["n_african"] == 60
+    # A large standardized effect gives a sizeable E-value even at the CI bound.
+    assert res["e_point"] > 4.0
+    assert res["e_bound"] > 2.0
+    assert "e_recovery" in res and res["e_recovery"] > 4.0
+
+
 def test_hardest_names_runs_on_committed_engine_runs():
     import hardest_names as hn
     for d in hn.DEFAULT_RUNS.values():
