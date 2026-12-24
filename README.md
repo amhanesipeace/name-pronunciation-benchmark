@@ -71,6 +71,7 @@ name-pronunciation-benchmark/
   brunner_munzel.py     Brunner-Munzel test: the generalized Wilcoxon robust to unequal shapes
   ecdf_ks.py            Kolmogorov-Smirnov test + ECDF plot of the two CER distributions
   quadratic_edf.py      Cramér-von Mises + Anderson-Darling: whole-curve EDF tests (vs KS's single point)
+    moods_median.py       Mood's median test: do the two groups share a common median? (shape-free)
   ecdf_band.py          DKW simultaneous 95% confidence bands: do the CDFs separate?
   stochastic_dominance.py first-order dominance: is African CER worse at every threshold?
   wasserstein_gap.py    earth-mover distance: total work to move African CER onto English; = mean gap under dominance

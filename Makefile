@@ -37,6 +37,7 @@
 #   make brunner          Brunner-Munzel test: generalized Wilcoxon robust to unequal shapes
 #   make ks               Kolmogorov-Smirnov test + ECDF plot of the two distributions
 #   make quadratic-edf    Cramér-von Mises + Anderson-Darling whole-curve two-sample tests
+#   make moods            Mood's median test: do the two groups share a common median?
 #   make ecdf-band        DKW simultaneous 95% confidence bands: do the CDFs separate?
 #   make dominance        first-order stochastic dominance: worse at every threshold?
 #   make wasserstein      earth-mover distance: total work to move African CER onto English
@@ -84,7 +85,7 @@ endef
 .PHONY: setup gtts gtts-carrier espeak mms mms-carrier errors test all clean \
         sensitivity forest per-language-forest cross-engine length-check influence partial e-value \
         power taxonomy recovery-threshold fairness fisher fragility equivalence multiplicity bootstrap-methods bayesian bayesian-recovery \
-        quantile roc brunner ks quadratic-edf ecdf-band dominance wasserstein energy overlap noise-floor metric bland-altman phonetic standardized dispersion spec-curve precision homogeneity origin-variance \
+        quantile roc brunner ks quadratic-edf moods ecdf-band dominance wasserstein energy overlap noise-floor metric bland-altman phonetic standardized dispersion spec-curve precision homogeneity origin-variance \
         context concentration profile information-gain recovery-agreement \
         hardest concordance reliability replication hodges tail decompose predictive-range tolerance meta summary \
         validate check-summary validate-dataset claims figures
@@ -182,6 +183,9 @@ ks:
 
 quadratic-edf:
 	$(PYTHON) quadratic_edf.py
+
+moods:
+	$(PYTHON) moods_median.py
 
 ecdf-band:
 	$(PYTHON) ecdf_band.py
@@ -311,6 +315,7 @@ figures:
 	$(PYTHON) brunner_munzel.py
 	$(PYTHON) ecdf_ks.py
 	$(PYTHON) quadratic_edf.py
+	$(PYTHON) moods_median.py
 	$(PYTHON) ecdf_band.py
 	$(PYTHON) stochastic_dominance.py
 	$(PYTHON) wasserstein_gap.py

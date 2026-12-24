@@ -725,6 +725,18 @@ def test_energy_distance_on_committed_scores():
     assert res["p"] < 1e-3
 
 
+def test_moods_median_on_committed_scores():
+    import csv
+    from moods_median import analyse
+    rows = list(csv.DictReader(open("outputs/scores.csv", encoding="utf-8")))
+    res = analyse(rows)
+    assert res["n_english"] == 20 and res["n_african"] == 60
+    # No English name sits above the grand median; most African names do.
+    assert res["b_above"] == 0
+    assert res["a_above"] >= 30
+    assert res["p"] < 1e-4
+
+
 def test_hardest_names_runs_on_committed_engine_runs():
     import hardest_names as hn
     for d in hn.DEFAULT_RUNS.values():

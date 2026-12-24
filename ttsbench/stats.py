@@ -2131,3 +2131,35 @@ def energy_distance_test(a: list[float], b: list[float], *,
         if float(energy_distance(pool[:n_a], pool[n_a:])) >= obs:
             at_least += 1
     return {"statistic": obs, "p": (at_least + 1) / (n_perm + 1), "n_perm": n_perm}
+
+
+def moods_median_test(a: list[float], b: list[float]) -> dict:
+    """**Mood's median test**: do the two groups share a common median?
+
+    A classic distribution-free test that targets the **median** specifically
+    (not the mean, and not the rank-shift of Mann-Whitney / Brunner–Munzel): it
+    pools the two samples, finds the grand median, and asks — with a chi-square
+    test on the resulting 2×2 count table — whether each group splits
+    above/at-or-below the grand median in the same proportion. It assumes nothing
+    about shape, which matters here because the two CER distributions differ so
+    much in spread.
+
+    Wraps ``scipy.stats.median_test`` (Yates-corrected by default). Returns
+    ``{statistic, p, grand_median, a_above, a_at_or_below, b_above,
+    b_at_or_below}``. Returns a safe non-significant default when a group is
+    empty or the split is degenerate (every value on one side of the median).
+    """
+    from scipy.stats import median_test
+    out = {"statistic": 0.0, "p": 1.0, "grand_median": 0.0,
+           "a_above": 0, "a_at_or_below": len(a),
+           "b_above": 0, "b_at_or_below": len(b)}
+    if len(a) < 1 or len(b) < 1:
+        return out
+    try:
+        stat, p, grand, table = median_test(a, b)
+    except ValueError:
+        return out                       # degenerate split (all on one side)
+    out.update(statistic=float(stat), p=float(p), grand_median=float(grand),
+               a_above=int(table[0][0]), a_at_or_below=int(table[1][0]),
+               b_above=int(table[0][1]), b_at_or_below=int(table[1][1]))
+    return out

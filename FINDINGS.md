@@ -315,6 +315,17 @@ rather than one location, the finding does not depend on *where* the CDFs are
 compared. These are more views of the same separation the other tests establish, not
 independent evidence ([`docs/quadratic_edf.md`](docs/quadratic_edf.md)).
 
+**A median-specific restatement (`moods_median.py`).** The rank tests target a
+stochastic ordering and Hodges-Lehmann a shift; none tests the **median** itself.
+**Mood's median test** does: it pools the two samples, finds the grand median CER
+(**≈ 0.17** on the committed gTTS run), and splits each group above vs at-or-below
+it. The split is categorical — **39 of 60** African names lie above the grand median
+versus **0 of 20** English names (chi-square ≈ 22.8, p ≈ 1.8×10⁻⁶): every English
+name sits at or below a value most African names exceed. The test is deliberately
+coarse — it keeps only which side of one cutpoint each name is on, so it is *less*
+powerful than the rank tests — and is reported only as a median-specific restatement
+that agrees with them ([`docs/moods_median.md`](docs/moods_median.md)).
+
 **A simultaneous confidence band, not just a point (`ecdf_band.py`).** The KS
 statistic is the gap at one point; the companion question is whether the *whole*
 distributions are distinguishable once sampling error is accounted for everywhere at
