@@ -2099,3 +2099,35 @@ def brunner_munzel(x: list[float], y: list[float]) -> dict:
                ci_lo=max(0.0, p_hat - tcrit * se),
                ci_hi=min(1.0, p_hat + tcrit * se))
     return out
+
+
+def energy_distance_test(a: list[float], b: list[float], *,
+                         n_perm: int = 10000, seed: int = 0) -> dict:
+    """Two-sample **energy-distance** test (Székely & Rizzo) with a permutation p.
+
+    The energy distance is a whole-distribution discrepancy built from pairwise
+    absolute differences: ``E = 2·E|X−Y| − E|X−X'| − E|Y−Y'|`` (SciPy returns its
+    square root). Unlike the Kolmogorov-Smirnov D (a single worst-case gap between
+    the CDFs) it integrates the difference over the whole line, and unlike the
+    1-Wasserstein distance (``wasserstein_gap.py``) it weights by pairwise
+    distances rather than the ∫|F−G|, so it is a genuinely different member of the
+    distributional-distance family. It is zero iff the two distributions are equal.
+
+    The statistic is ``scipy.stats.energy_distance(a, b)``; the p-value is a seeded
+    label-permutation test (how often a reshuffled energy distance is at least the
+    observed one), with the standard ``(b+1)/(n+1)`` correction so it is never
+    exactly zero. Returns ``{statistic, p, n_perm}``. Needs ≥ 2 per group.
+    """
+    from scipy.stats import energy_distance
+    if len(a) < 2 or len(b) < 2:
+        return {"statistic": 0.0, "p": 1.0, "n_perm": 0}
+    obs = float(energy_distance(a, b))
+    pool = list(a) + list(b)
+    n_a = len(a)
+    rng = random.Random(seed)
+    at_least = 0
+    for _ in range(n_perm):
+        rng.shuffle(pool)
+        if float(energy_distance(pool[:n_a], pool[n_a:])) >= obs:
+            at_least += 1
+    return {"statistic": obs, "p": (at_least + 1) / (n_perm + 1), "n_perm": n_perm}

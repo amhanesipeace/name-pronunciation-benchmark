@@ -354,6 +354,19 @@ different regions) that cancels in the mean. This is the magnitude-side view of 
 dominance check, and it is part of why the headline is reported on gTTS
 ([`docs/wasserstein_gap.md`](docs/wasserstein_gap.md)).
 
+**A fourth distance, a different sensitivity (`energy_distance.py`).** KS reads the
+single largest CDF gap and Wasserstein integrates it; the **energy distance**
+(Székely & Rizzo) instead builds the discrepancy from *pairwise* absolute
+differences, `E² = 2·E|X−Y| − E|X−X'| − E|Y−Y'|` — large when the two samples are
+far apart *and* each is internally tight, zero only when the distributions are
+identical. On the committed gTTS run it is **≈ 0.61**, and a seeded 10,000-label
+permutation test floors its p at **≈ 1×10⁻⁴** (no reshuffle reached the observed
+value). This is deliberately not independent evidence: it is a fourth
+distributional distance agreeing with the KS, Cramér-von Mises, Anderson-Darling
+and Wasserstein readings, reported because a reviewer who distrusts any one
+distance's sensitivity can check a different one
+([`docs/energy_distance.md`](docs/energy_distance.md)).
+
 **How much the two distributions share (`overlap.py`).** The distances above each
 read one feature of the separation; the complementary reading a reader asks for is
 how much the distributions *overlap*. The overlapping coefficient — the shared area
