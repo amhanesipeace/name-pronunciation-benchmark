@@ -82,6 +82,7 @@ name-pronunciation-benchmark/
   bland_altman.py       method agreement: do CER and Jaro-Winkler agree in value, or only rank names alike?
   phonetic_robustness.py robustness check: does the gap survive a Soundex phonetic match?
   standardized_effect.py cross-walk: Hedges' g standardized mean difference (parametric)
+    point_biserial.py     cross-walk: point-biserial r + variance explained (r2) on the correlation scale
   dispersion.py         scale test: is the gap also a difference in spread? (Brown-Forsythe)
     fligner_scale.py      Fligner-Killeen: a second, more-robust scale test confirming the spread gap
   spec_curve.py         specification-curve: does the gap survive every defensible analytic choice? (multiverse)

@@ -48,6 +48,7 @@
 #   make bland-altman     agreement: do CER and Jaro-Winkler agree in value, or only rank names alike?
 #   make phonetic         robustness: does the gap survive a Soundex phonetic match?
 #   make standardized     cross-walk: Hedges' g standardized mean difference
+#   make point-biserial   cross-walk: point-biserial r + variance explained (r2)
 #   make dispersion       scale test: is the gap also a difference in spread? (Brown-Forsythe)
 #   make fligner          Fligner-Killeen: a second, more-robust scale test confirming the spread gap
 #   make spec-curve       specification-curve: does the gap survive every defensible analytic choice?
@@ -86,7 +87,7 @@ endef
 .PHONY: setup gtts gtts-carrier espeak mms mms-carrier errors test all clean \
         sensitivity forest per-language-forest cross-engine length-check influence partial e-value \
         power taxonomy recovery-threshold fairness fisher fragility equivalence multiplicity bootstrap-methods bayesian bayesian-recovery \
-        quantile roc brunner ks quadratic-edf moods ecdf-band dominance wasserstein energy overlap noise-floor metric bland-altman phonetic standardized dispersion fligner spec-curve precision homogeneity origin-variance \
+        quantile roc brunner ks quadratic-edf moods ecdf-band dominance wasserstein energy overlap noise-floor metric bland-altman phonetic standardized point-biserial dispersion fligner spec-curve precision homogeneity origin-variance \
         context concentration profile information-gain recovery-agreement \
         hardest concordance reliability replication hodges tail decompose predictive-range tolerance meta summary \
         validate check-summary validate-dataset claims figures
@@ -218,6 +219,9 @@ phonetic:
 standardized:
 	$(PYTHON) standardized_effect.py
 
+point-biserial:
+	$(PYTHON) point_biserial.py
+
 dispersion:
 	$(PYTHON) dispersion.py
 
@@ -330,6 +334,7 @@ figures:
 	$(PYTHON) bland_altman.py
 	$(PYTHON) phonetic_robustness.py
 	$(PYTHON) standardized_effect.py
+	$(PYTHON) point_biserial.py
 	$(PYTHON) dispersion.py
 	$(PYTHON) fligner_scale.py
 	$(PYTHON) spec_curve.py

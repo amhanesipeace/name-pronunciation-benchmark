@@ -2186,3 +2186,28 @@ def fligner_killeen_test(a: list[float], b: list[float]) -> dict:
         return {"statistic": 0.0, "p": 1.0}
     stat, p = fligner(a, b)
     return {"statistic": float(stat), "p": float(p)}
+
+
+def point_biserial(binary: list[int], values: list[float]) -> dict:
+    """**Point-biserial correlation** between a 0/1 group indicator and a value.
+
+    The point-biserial r is the Pearson correlation when one variable is a binary
+    label — here ``1`` = African-origin, ``0`` = English — and the other is the
+    continuous CER. It puts the effect on the familiar correlation scale [−1, 1],
+    and ``r²`` is the share of raw CER *variance* that group membership explains.
+
+    It is a parametric, value-scale companion to the repo's rank measures: it is a
+    monotone transform of Hedges' g (``standardized_effect.py``), so it is **not**
+    independent evidence — it restates the same mean difference as a correlation and
+    a variance-explained fraction, the units a reader from the regression tradition
+    expects. Because it is Pearson-based it is sensitive to the skew/outliers that
+    motivate the rank tests, so the distribution-free effect sizes stay primary.
+
+    Wraps ``scipy.stats.pointbiserialr``. Returns ``{r, r_squared, p, n}``.
+    """
+    from scipy.stats import pointbiserialr
+    n = len(values)
+    if n < 3 or len(set(binary)) < 2:
+        return {"r": 0.0, "r_squared": 0.0, "p": 1.0, "n": n}
+    r, p = pointbiserialr(binary, values)
+    return {"r": float(r), "r_squared": float(r) ** 2, "p": float(p), "n": n}

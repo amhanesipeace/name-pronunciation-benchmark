@@ -85,6 +85,13 @@ small-sample-corrected Cohen's d) purely for comparability: on the gTTS run g �
 while African CER spreads widely (SD ≈ 0.33), so the equal-variance assumption behind
 *d* does not hold and g is read loosely — which is exactly why the non-parametric
 estimates stay primary ([`docs/standardized_effect.md`](docs/standardized_effect.md)).
+A reader from the regression tradition can take the same effect on a correlation
+scale (`point_biserial.py`): the **point-biserial r** between origin (1 = African,
+0 = English) and CER is **≈ 0.48** (p ≈ 5×10⁻⁶), so origin alone explains **r² ≈
+0.23 — about a quarter of the raw CER variance**. It is a monotone transform of
+Hedges' g (the same mean difference, not new evidence) and is Pearson-based, so it
+inherits the same skew caveat; `r²` is variance *explained*, not *caused*
+([`docs/point_biserial.md`](docs/point_biserial.md)).
 
 **That unequal spread is itself a tested result (`dispersion.py`).** The caveat above
 — English CER barely varies while African CER spreads widely — is not left as an
