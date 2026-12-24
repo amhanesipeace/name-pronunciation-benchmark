@@ -37,6 +37,7 @@
 #   make roc              ROC/AUC of CER as an origin classifier + Youden cutoff
 #   make brunner          Brunner-Munzel test: generalized Wilcoxon robust to unequal shapes
 #   make ks               Kolmogorov-Smirnov test + ECDF plot of the two distributions
+#   make kuiper           Kuiper's V = D+ + D-: the directional EDF test (one-sided separation)
 #   make quadratic-edf    Cramér-von Mises + Anderson-Darling whole-curve two-sample tests
 #   make moods            Mood's median test: do the two groups share a common median?
 #   make ecdf-band        DKW simultaneous 95% confidence bands: do the CDFs separate?
@@ -88,7 +89,7 @@ endef
 .PHONY: setup gtts gtts-carrier espeak mms mms-carrier errors test all clean \
         sensitivity forest per-language-forest cross-engine length-check influence partial e-value \
         power taxonomy recovery-threshold fairness fisher absolute-risk fragility equivalence multiplicity bootstrap-methods bayesian bayesian-recovery \
-        quantile roc brunner ks quadratic-edf moods ecdf-band dominance wasserstein energy overlap noise-floor metric bland-altman phonetic standardized point-biserial dispersion fligner spec-curve precision homogeneity origin-variance \
+        quantile roc brunner ks kuiper quadratic-edf moods ecdf-band dominance wasserstein energy overlap noise-floor metric bland-altman phonetic standardized point-biserial dispersion fligner spec-curve precision homogeneity origin-variance \
         context concentration profile information-gain recovery-agreement \
         hardest concordance reliability replication hodges tail decompose predictive-range tolerance meta summary \
         validate check-summary validate-dataset claims figures
@@ -186,6 +187,9 @@ brunner:
 
 ks:
 	$(PYTHON) ecdf_ks.py
+
+kuiper:
+	$(PYTHON) kuiper.py
 
 quadratic-edf:
 	$(PYTHON) quadratic_edf.py
@@ -327,6 +331,7 @@ figures:
 	$(PYTHON) roc_origin.py
 	$(PYTHON) brunner_munzel.py
 	$(PYTHON) ecdf_ks.py
+	$(PYTHON) kuiper.py
 	$(PYTHON) quadratic_edf.py
 	$(PYTHON) moods_median.py
 	$(PYTHON) ecdf_band.py

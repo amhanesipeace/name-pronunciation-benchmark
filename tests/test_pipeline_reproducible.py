@@ -773,6 +773,18 @@ def test_absolute_risk_on_committed_scores():
     assert 1.0 < res["nne"] < 2.0
 
 
+def test_kuiper_on_committed_scores():
+    import csv
+    from kuiper import analyse
+    rows = list(csv.DictReader(open("outputs/scores.csv", encoding="utf-8")))
+    res = analyse(rows)
+    assert res["n_english"] == 20 and res["n_african"] == 60
+    # Purely one-directional separation: D+ = 0, so V collapses to the KS D (~0.82).
+    assert res["d_plus"] == 0.0
+    assert 0.80 < res["statistic"] < 0.83
+    assert res["p"] < 1e-6
+
+
 def test_hardest_names_runs_on_committed_engine_runs():
     import hardest_names as hn
     for d in hn.DEFAULT_RUNS.values():

@@ -315,6 +315,17 @@ with the gap widest at CER ≈ 0.11.
 immediately while the African curve climbs slowly, the maximum gap D = 0.82 marked
 at CER ≈ 0.11.](docs/ecdf_ks.png)
 
+**Which direction does the gap run? (`kuiper.py`).** KS reports the single largest
+CDF gap but hides its direction. **Kuiper's test** splits that distance into its two
+one-sided pieces — `D⁺ = max(F_African − F_English)` and `D⁻ = max(F_English −
+F_African)` — and sums them (`V = D⁺ + D⁻`). On the committed gTTS run **D⁺ = 0
+exactly**: there is no threshold at which English names carry more character error
+than African ones, so the whole-curve separation is purely one-directional (the EDF
+counterpart of the first-order stochastic dominance), and `V = D⁻ ≈ 0.82 = the KS D`
+(p ≈ 1.8×10⁻⁸) — the two statistics coincide *because* nothing crosses. Kuiper adds
+no new magnitude here; its job is to certify the direction in one number, the piece
+KS leaves implicit ([`docs/kuiper.md`](docs/kuiper.md)).
+
 **The whole curve, not one point (`quadratic_edf.py`).** KS summarises the CDF gap by
 its single largest value. The quadratic EDF statistics integrate the *squared* gap
 over the whole support, so they use the entire curve: **Cramér–von Mises** (uniform

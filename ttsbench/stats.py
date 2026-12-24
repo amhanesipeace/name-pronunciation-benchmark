@@ -2256,3 +2256,48 @@ def absolute_risk_translation(rec_focal: int, n_focal: int,
         else float("inf"),
         ref_failures_zero=(n_ref - rec_ref) == 0)
     return out
+
+
+def kuiper_two_sample(a: list[float], b: list[float]) -> dict:
+    """Two-sample **Kuiper test**: ``V = D⁺ + D⁻``, the rotation-invariant EDF stat.
+
+    Kuiper's statistic splits the Kolmogorov-Smirnov distance into its two
+    one-sided pieces — ``D⁺ = max(F_a − F_b)`` and ``D⁻ = max(F_b − F_a)`` — and
+    sums them. Where KS reports only the single largest gap (whichever direction),
+    Kuiper weights the whole range equally and is in particular equally sensitive in
+    both tails, which is why it is the EDF test of choice on cyclic/heavy-tailed
+    data. It also certifies *direction*: if ``D⁺ = 0`` the first CDF never lies above
+    the second anywhere — the separation is purely one-sided (the EDF counterpart of
+    first-order stochastic dominance), and then ``V`` collapses to the KS ``D``.
+
+    The asymptotic p-value uses Kuiper's series with the two-sample effective size
+    ``n_e = n_a·n_b/(n_a+n_b)`` and Stephens' finite-size correction. Returns
+    ``{statistic, d_plus, d_minus, p, n_a, n_b}``. Needs ≥ 1 per group.
+    """
+    import bisect
+    out = {"statistic": 0.0, "d_plus": 0.0, "d_minus": 0.0, "p": 1.0,
+           "n_a": len(a), "n_b": len(b)}
+    if not a or not b:
+        return out
+    n_a, n_b = len(a), len(b)
+    sa, sb = sorted(a), sorted(b)
+    d_plus = d_minus = 0.0
+    for v in sorted(set(sa + sb)):
+        fa = bisect.bisect_right(sa, v) / n_a
+        fb = bisect.bisect_right(sb, v) / n_b
+        d_plus = max(d_plus, fa - fb)
+        d_minus = max(d_minus, fb - fa)
+    v_stat = d_plus + d_minus
+    ne = n_a * n_b / (n_a + n_b)
+    en = math.sqrt(ne)
+    lam = (en + 0.155 + 0.24 / en) * v_stat
+    if lam < 0.4:
+        q = 1.0                          # series is ~1 for small lambda (incl. V=0)
+    else:
+        q = 0.0
+        for j in range(1, 101):
+            t = (j * lam) ** 2
+            q += 2 * (4 * t - 1) * math.exp(-2 * t)
+    out.update(statistic=v_stat, d_plus=d_plus, d_minus=d_minus,
+               p=min(max(q, 0.0), 1.0), n_a=n_a, n_b=n_b)
+    return out

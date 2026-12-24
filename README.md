@@ -70,6 +70,7 @@ name-pronunciation-benchmark/
   roc_origin.py         ROC/AUC of CER as an origin classifier + Youden-optimal cutoff
   brunner_munzel.py     Brunner-Munzel test: the generalized Wilcoxon robust to unequal shapes
   ecdf_ks.py            Kolmogorov-Smirnov test + ECDF plot of the two CER distributions
+    kuiper.py             Kuiper's V = D+ + D-: the directional EDF test (certifies one-sided separation)
   quadratic_edf.py      Cramér-von Mises + Anderson-Darling: whole-curve EDF tests (vs KS's single point)
     moods_median.py       Mood's median test: do the two groups share a common median? (shape-free)
   ecdf_band.py          DKW simultaneous 95% confidence bands: do the CDFs separate?
