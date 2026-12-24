@@ -2163,3 +2163,26 @@ def moods_median_test(a: list[float], b: list[float]) -> dict:
                a_above=int(table[0][0]), a_at_or_below=int(table[1][0]),
                b_above=int(table[0][1]), b_at_or_below=int(table[1][1]))
     return out
+
+
+def fligner_killeen_test(a: list[float], b: list[float]) -> dict:
+    """**Fligner–Killeen** test of equal scale (spread), rank-based and robust.
+
+    ``dispersion.py`` already establishes that the African CER spreads far more
+    than the English CER with a permutation **Brown–Forsythe** test (absolute
+    deviations from the group median). Brown–Forsythe is robust, but a reviewer
+    can still ask whether *its* choice — a Levene-family mean of absolute
+    deviations — drives the result. The Fligner–Killeen test is the most
+    distribution-robust of the classical scale tests: it ranks the absolute
+    deviations from each group's median, maps the ranks through a normal score,
+    and compares the scores' group means with a chi-square. It is the standard
+    recommendation under non-normality, so agreement with Brown–Forsythe shows the
+    spread difference is not an artefact of one scale test's internals.
+
+    Wraps ``scipy.stats.fligner``. Returns ``{statistic, p}``. Needs ≥ 2 per group.
+    """
+    from scipy.stats import fligner
+    if len(a) < 2 or len(b) < 2:
+        return {"statistic": 0.0, "p": 1.0}
+    stat, p = fligner(a, b)
+    return {"statistic": float(stat), "p": float(p)}

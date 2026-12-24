@@ -49,6 +49,7 @@
 #   make phonetic         robustness: does the gap survive a Soundex phonetic match?
 #   make standardized     cross-walk: Hedges' g standardized mean difference
 #   make dispersion       scale test: is the gap also a difference in spread? (Brown-Forsythe)
+#   make fligner          Fligner-Killeen: a second, more-robust scale test confirming the spread gap
 #   make spec-curve       specification-curve: does the gap survive every defensible analytic choice?
 #   make precision        how many names/group would pin the effect size down? (CI width vs n)
 #   make homogeneity      Kruskal-Wallis: are the 3 African languages poolable?
@@ -85,7 +86,7 @@ endef
 .PHONY: setup gtts gtts-carrier espeak mms mms-carrier errors test all clean \
         sensitivity forest per-language-forest cross-engine length-check influence partial e-value \
         power taxonomy recovery-threshold fairness fisher fragility equivalence multiplicity bootstrap-methods bayesian bayesian-recovery \
-        quantile roc brunner ks quadratic-edf moods ecdf-band dominance wasserstein energy overlap noise-floor metric bland-altman phonetic standardized dispersion spec-curve precision homogeneity origin-variance \
+        quantile roc brunner ks quadratic-edf moods ecdf-band dominance wasserstein energy overlap noise-floor metric bland-altman phonetic standardized dispersion fligner spec-curve precision homogeneity origin-variance \
         context concentration profile information-gain recovery-agreement \
         hardest concordance reliability replication hodges tail decompose predictive-range tolerance meta summary \
         validate check-summary validate-dataset claims figures
@@ -220,6 +221,9 @@ standardized:
 dispersion:
 	$(PYTHON) dispersion.py
 
+fligner:
+	$(PYTHON) fligner_scale.py
+
 spec-curve:
 	$(PYTHON) spec_curve.py
 
@@ -327,6 +331,7 @@ figures:
 	$(PYTHON) phonetic_robustness.py
 	$(PYTHON) standardized_effect.py
 	$(PYTHON) dispersion.py
+	$(PYTHON) fligner_scale.py
 	$(PYTHON) spec_curve.py
 	$(PYTHON) precision_analysis.py
 	$(PYTHON) language_homogeneity.py

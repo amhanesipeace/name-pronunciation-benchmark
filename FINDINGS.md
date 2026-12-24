@@ -96,7 +96,12 @@ orthogonal *scale* question, and its job is a methodological guardrail — it is
 measured justification for the rank-based, distribution-free choices, not a second
 headline. The large African spread also means the harm is *not uniform*: some names
 recover perfectly while others are badly mangled, so the mean understates the worst
-cases (cf. `tail_severity.py`) ([`docs/dispersion.md`](docs/dispersion.md)).
+cases (cf. `tail_severity.py`) ([`docs/dispersion.md`](docs/dispersion.md)). *Checked
+with a second scale test (`fligner_scale.py`):* the most distribution-robust of the
+classical scale tests, **Fligner–Killeen** (normal scores of the ranked
+median-absolute-deviations), reaches the same verdict — statistic ≈ 26.5,
+*p* ≈ 2.6×10⁻⁷ — so the unequal-spread result does not ride on Brown-Forsythe's
+particular Levene-family internals ([`docs/fligner_scale.md`](docs/fligner_scale.md)).
 
 **Why back-transcription:** if a TTS mispronounces a name, an English recognizer
 cannot recover it. It needs no human ground truth. **Its limitation** (central to
