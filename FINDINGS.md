@@ -483,6 +483,18 @@ recovered, 22% replaced by English words, 50% garbled](docs/error_taxonomy.png)
   interval are an approximate, readable companion, wide precisely because one cell is
   empty — read the magnitude as "very large," not to three figures
   ([`docs/fisher_recovery.md`](docs/fisher_recovery.md)).
+- **The same gap in absolute terms (`absolute_risk.py`).** The odds ratio and the
+  four-fifths ratio are both *relative*; the absolute, public-health translation
+  reads the failure (non-recovery) outcome with African origin as the "exposure".
+  The failure rates are **0% (English) vs ~72% (African)**, so the **risk difference
+  is ≈ 0.72** and the **number-needed-to-expose is ≈ 1.4** — roughly every one to two
+  names shifted to African origin costs one additional failure. The **population
+  attributable fraction is 100%**: all 43 failures in the benchmark are African
+  names — an exact consequence of the zero English-failure cell, so a Haldane-
+  corrected companion (reference rate nudged to ≈ 0.024) is also reported, giving
+  PAF ≈ 96%. These are absolute-scale restatements of the same recovery 2×2, not new
+  evidence, and "exposure" labels origin — it is not an intervention and the reading
+  is not causal ([`docs/absolute_risk.md`](docs/absolute_risk.md)).
 - **How many names from the edge? (`fragility.py`).** A concrete restatement of that
   robustness: the **fragility index** is **9** — either 9 of the 20 English names would
   have to flip from recovered to failed, or 32 of the 43 failed African names would

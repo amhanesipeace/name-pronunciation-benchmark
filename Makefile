@@ -24,6 +24,7 @@
 #   make recovery-threshold  robustness: does the recovery gap survive the CER cutoff?
 #   make fairness         recovery gap as disparate impact + four-fifths + parity
 #   make fisher           Fisher's exact test + odds ratio for the recovery 2×2 (exact)
+#   make absolute-risk    recovery gap in absolute terms: risk difference, NNE, PAF
 #   make fragility        fragility index: how many name outcomes from losing significance?
 #   make multiplicity     BH false-discovery-rate across all engine×language tests
 #   make equivalence      TOST: is a non-significant gap actually evidence of fairness?
@@ -86,7 +87,7 @@ endef
 
 .PHONY: setup gtts gtts-carrier espeak mms mms-carrier errors test all clean \
         sensitivity forest per-language-forest cross-engine length-check influence partial e-value \
-        power taxonomy recovery-threshold fairness fisher fragility equivalence multiplicity bootstrap-methods bayesian bayesian-recovery \
+        power taxonomy recovery-threshold fairness fisher absolute-risk fragility equivalence multiplicity bootstrap-methods bayesian bayesian-recovery \
         quantile roc brunner ks quadratic-edf moods ecdf-band dominance wasserstein energy overlap noise-floor metric bland-altman phonetic standardized point-biserial dispersion fligner spec-curve precision homogeneity origin-variance \
         context concentration profile information-gain recovery-agreement \
         hardest concordance reliability replication hodges tail decompose predictive-range tolerance meta summary \
@@ -152,6 +153,9 @@ fairness:
 
 fisher:
 	$(PYTHON) fisher_recovery.py
+
+absolute-risk:
+	$(PYTHON) absolute_risk.py
 
 fragility:
 	$(PYTHON) fragility.py
@@ -312,6 +316,7 @@ figures:
 	$(PYTHON) recovery_threshold.py --run outputs
 	$(PYTHON) fairness_metrics.py
 	$(PYTHON) fisher_recovery.py
+	$(PYTHON) absolute_risk.py
 	$(PYTHON) fragility.py
 	$(PYTHON) equivalence.py
 	$(PYTHON) multiplicity.py

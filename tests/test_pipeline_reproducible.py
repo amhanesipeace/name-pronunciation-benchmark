@@ -760,6 +760,19 @@ def test_point_biserial_on_committed_scores():
     assert res["p"] < 1e-4
 
 
+def test_absolute_risk_on_committed_scores():
+    import csv
+    from absolute_risk import analyse
+    rows = list(csv.DictReader(open("outputs/scores.csv", encoding="utf-8")))
+    res = analyse(rows)
+    assert res["rec_english"] == 20 and res["rec_african"] == 17
+    # Zero English failures -> PAF = 1.0 exactly; a large risk difference, small NNE.
+    assert res["ref_failures_zero"] is True
+    assert res["paf"] == 1.0
+    assert res["risk_difference"] > 0.6
+    assert 1.0 < res["nne"] < 2.0
+
+
 def test_hardest_names_runs_on_committed_engine_runs():
     import hardest_names as hn
     for d in hn.DEFAULT_RUNS.values():

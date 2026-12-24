@@ -2211,3 +2211,48 @@ def point_biserial(binary: list[int], values: list[float]) -> dict:
         return {"r": 0.0, "r_squared": 0.0, "p": 1.0, "n": n}
     r, p = pointbiserialr(binary, values)
     return {"r": float(r), "r_squared": float(r) ** 2, "p": float(p), "n": n}
+
+
+def absolute_risk_translation(rec_focal: int, n_focal: int,
+                              rec_ref: int, n_ref: int) -> dict:
+    """Absolute-risk view of a recovery 2×2: risk difference, NNE, PAF.
+
+    The recovery gap is usually read as an odds ratio (``fisher_recovery.py``) or a
+    four-fifths ratio (``fairness_metrics.py``) — both *relative* measures. This is
+    the *absolute*, public-health translation, on the **failure** (non-recovery)
+    outcome, with the focal group = African (exposed) and the reference = English
+    (unexposed):
+
+    - **risk difference** (absolute risk increase) ``ARI = fail_focal − fail_ref``;
+    - **number needed to expose** ``NNE = 1 / ARI`` — how many names moved from the
+      reference to the focal group produce, on average, one extra failure;
+    - **population attributable fraction** ``PAF = (fail_overall − fail_ref) /
+      fail_overall`` — the share of all observed failures attributable to being in
+      the focal group, under the counterfactual that everyone had the reference rate.
+
+    Because the English (reference) failure cell is often zero here, PAF can be
+    exactly 1.0 (every failure is an African name) and NNE rests on a zero cell, so a
+    **Haldane-style continuity-corrected** companion is also returned
+    (``fail_ref`` → ``0.5/(n_ref+1)``). Returns ``{fail_focal, fail_ref,
+    risk_difference, nne, paf, fail_ref_cc, paf_cc, nne_cc, ref_failures_zero}``.
+    """
+    out = {"fail_focal": 0.0, "fail_ref": 0.0, "risk_difference": 0.0,
+           "nne": float("inf"), "paf": 0.0, "fail_ref_cc": 0.0, "paf_cc": 0.0,
+           "nne_cc": float("inf"), "ref_failures_zero": False}
+    if n_focal < 1 or n_ref < 1:
+        return out
+    fail_focal = (n_focal - rec_focal) / n_focal
+    fail_ref = (n_ref - rec_ref) / n_ref
+    ari = fail_focal - fail_ref
+    fail_overall = ((n_focal - rec_focal) + (n_ref - rec_ref)) / (n_focal + n_ref)
+    fail_ref_cc = 0.5 / (n_ref + 1)                  # Haldane-style zero-cell nudge
+    out.update(
+        fail_focal=fail_focal, fail_ref=fail_ref, risk_difference=ari,
+        nne=(1.0 / ari) if ari > 0 else float("inf"),
+        paf=((fail_overall - fail_ref) / fail_overall) if fail_overall > 0 else 0.0,
+        fail_ref_cc=fail_ref_cc,
+        paf_cc=((fail_overall - fail_ref_cc) / fail_overall) if fail_overall > 0 else 0.0,
+        nne_cc=(1.0 / (fail_focal - fail_ref_cc)) if (fail_focal - fail_ref_cc) > 0
+        else float("inf"),
+        ref_failures_zero=(n_ref - rec_ref) == 0)
+    return out

@@ -100,6 +100,7 @@ name-pronunciation-benchmark/
   recovery_threshold.py robustness: does the recovery gap survive the CER cutoff?
   fairness_metrics.py   recovery gap as disparate impact + four-fifths rule + parity
   fisher_recovery.py    Fisher's exact test + odds ratio for the recovery 2×2 (exact, zero-cell-safe)
+    absolute_risk.py      recovery gap in absolute terms: risk difference, number-needed-to-expose, PAF
   fragility.py          fragility index: how many name outcomes from losing significance?
   error_profile.py      decompose CER into substitutions / deletions / insertions
   comparison_charts.py  engine-comparison + carrier-effect bars (from scores)
