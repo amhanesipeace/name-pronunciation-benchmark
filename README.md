@@ -70,6 +70,7 @@ name-pronunciation-benchmark/
   tail_severity.py      expected shortfall: how bad are the worst names?
   gap_decomposition.py  margin split: is the gap more names failing, or failing worse?
   roc_origin.py         ROC/AUC of CER as an origin classifier + Youden-optimal cutoff
+  avg_precision.py      average precision (PR-AUC): the imbalance-aware companion to ROC-AUC
   brunner_munzel.py     Brunner-Munzel test: the generalized Wilcoxon robust to unequal shapes
   ecdf_ks.py            Kolmogorov-Smirnov test + ECDF plot of the two CER distributions
     kuiper.py             Kuiper's V = D+ + D-: the directional EDF test (certifies one-sided separation)

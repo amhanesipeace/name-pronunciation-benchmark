@@ -820,6 +820,19 @@ def test_hoover_index_on_committed_scores():
     assert res["african_error_share"] > 0.98
 
 
+def test_avg_precision_on_committed_scores():
+    import csv
+    from avg_precision import analyse
+    rows = list(csv.DictReader(open("outputs/scores.csv", encoding="utf-8")))
+    res = analyse(rows)
+    assert res["n_african"] == 60 and res["n_english"] == 20
+    # Minority English detection from low CER has a large lift over the 0.25 baseline.
+    assert res["english"]["average_precision"] > 0.9
+    assert res["english"]["baseline"] == pytest.approx(0.25)
+    assert res["english"]["lift"] > 3.0
+    assert res["african"]["average_precision"] > res["african"]["baseline"]
+
+
 def test_hardest_names_runs_on_committed_engine_runs():
     import hardest_names as hn
     for d in hn.DEFAULT_RUNS.values():

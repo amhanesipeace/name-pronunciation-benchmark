@@ -308,6 +308,15 @@ top-left corner, AUC 0.91, with a Youden-optimal cutoff at CER ≥
   principled and the assumed cutoffs nearly coincide is reassurance that the 0.15
   line was not doing hidden work (full write-up:
   [`docs/roc_origin.md`](docs/roc_origin.md)).
+- **The imbalance-aware companion (`avg_precision.py`).** ROC-AUC is insensitive to
+  class imbalance, and the benchmark is imbalanced (60 African vs 20 English). The
+  **average precision** (area under the precision–recall curve) is read against the
+  positive-class prevalence instead of ROC's fixed 0.5: detecting the **minority
+  English** names from low CER gives AP ≈ **0.98** against a 0.25 baseline — a **≈
+  3.9× lift**, the case PR-AUC is built for — while detecting African names from high
+  CER gives AP ≈ 0.96 against a 0.75 baseline. Not a new effect (the AUC already
+  equals the probability of superiority); the same separation read with imbalance in
+  view ([`docs/avg_precision.md`](docs/avg_precision.md)).
 
 **The rank test, without the equal-shape assumption (`brunner_munzel.py`).** The
 headline Mann-Whitney U test has a null of *identical* distributions, but the two CER

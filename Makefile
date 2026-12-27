@@ -37,6 +37,7 @@
 #   make predictive-range prediction interval: CER to expect for the next unseen name
 #   make tolerance        tolerance bound: what CER ceiling covers most names of a group?
 #   make roc              ROC/AUC of CER as an origin classifier + Youden cutoff
+#   make avg-precision    average precision (PR-AUC): the imbalance-aware companion to ROC-AUC
 #   make brunner          Brunner-Munzel test: generalized Wilcoxon robust to unequal shapes
 #   make ks               Kolmogorov-Smirnov test + ECDF plot of the two distributions
 #   make kuiper           Kuiper's V = D+ + D-: the directional EDF test (one-sided separation)
@@ -92,7 +93,7 @@ endef
 .PHONY: setup gtts gtts-carrier espeak mms mms-carrier errors test all clean \
         sensitivity forest per-language-forest cross-engine length-check influence partial e-value \
         power taxonomy recovery-threshold fairness fisher absolute-risk fragility equivalence minimum-effect multiplicity bootstrap-methods bayesian bayesian-recovery \
-        quantile roc brunner ks kuiper quadratic-edf moods ecdf-band dominance wasserstein energy overlap noise-floor metric bland-altman phonetic standardized point-biserial dispersion fligner spec-curve precision homogeneity origin-variance \
+        quantile roc avg-precision brunner ks kuiper quadratic-edf moods ecdf-band dominance wasserstein energy overlap noise-floor metric bland-altman phonetic standardized point-biserial dispersion fligner spec-curve precision homogeneity origin-variance \
         context concentration hoover profile information-gain recovery-agreement \
         hardest concordance reliability replication hodges tail decompose predictive-range tolerance meta summary \
         normality validate check-summary validate-dataset claims figures
@@ -190,6 +191,9 @@ quantile:
 
 roc:
 	$(PYTHON) roc_origin.py
+
+avg-precision:
+	$(PYTHON) avg_precision.py
 
 brunner:
 	$(PYTHON) brunner_munzel.py
@@ -343,6 +347,7 @@ figures:
 	$(PYTHON) bayesian_recovery.py
 	$(PYTHON) quantile_gap.py
 	$(PYTHON) roc_origin.py
+	$(PYTHON) avg_precision.py
 	$(PYTHON) brunner_munzel.py
 	$(PYTHON) ecdf_ks.py
 	$(PYTHON) kuiper.py

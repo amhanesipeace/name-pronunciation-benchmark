@@ -2394,3 +2394,43 @@ def hoover_index(values: list[float]) -> float:
         return 0.0
     mu = total / n
     return sum(abs(x - mu) for x in values) / (2.0 * total)
+
+
+def average_precision(scores: list[float], labels: list[int]) -> dict:
+    """**Average precision** (area under the precision–recall curve).
+
+    The precision–recall counterpart to ROC-AUC (``roc_origin.py``). Where ROC-AUC
+    is insensitive to class imbalance, average precision is the metric of choice for
+    detecting a **minority** class: it is the mean precision as the threshold sweeps
+    from catching the top-scored item down to all positives, ``AP = Σ (Rₙ − Rₙ₋₁)·Pₙ``.
+    Its no-skill baseline is the positive-class prevalence (not ROC's fixed 0.5), so
+    the honest comparison is AP against that prevalence.
+
+    ``scores`` is the ranking score (higher ⇒ more likely positive) and ``labels``
+    are 0/1. Returns ``{average_precision, baseline, lift, n_pos, n}``, where
+    ``baseline`` is the prevalence and ``lift = AP / baseline``. Returns a safe
+    default when there are no positives or no samples.
+    """
+    n = len(labels)
+    n_pos = sum(1 for y in labels if y)
+    out = {"average_precision": 0.0, "baseline": 0.0, "lift": 0.0,
+           "n_pos": n_pos, "n": n}
+    if n == 0 or n_pos == 0:
+        return out
+    order = sorted(range(n), key=lambda i: -scores[i])
+    tp = 0
+    seen = 0
+    ap = 0.0
+    prev_recall = 0.0
+    for i in order:
+        seen += 1
+        if labels[i]:
+            tp += 1
+        recall = tp / n_pos
+        precision = tp / seen
+        ap += precision * (recall - prev_recall)
+        prev_recall = recall
+    baseline = n_pos / n
+    out.update(average_precision=ap, baseline=baseline,
+               lift=ap / baseline if baseline > 0 else 0.0)
+    return out
