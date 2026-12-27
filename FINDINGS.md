@@ -507,7 +507,11 @@ recovered, 22% replaced by English words, 50% garbled](docs/error_taxonomy.png)
   finding or a claim of intent — the explanation here is a grapheme-to-phoneme
   modelling gap; and English sits at the 100% recovery ceiling, so the DI interval is
   driven by the African group's uncertainty
-  ([`docs/fairness_metrics.md`](docs/fairness_metrics.md)).
+  ([`docs/fairness_metrics.md`](docs/fairness_metrics.md)). *As a rate effect size
+  (`cohens_h.py`):* the arcsine **Cohen's h** between the 100% and ~28% recovery
+  rates is **≈ 2.02**, about 2.5× the 0.8 "large" convention — the one effect-size
+  family that handles the English ceiling without the odds ratio's blow-up
+  ([`docs/cohens_h.md`](docs/cohens_h.md)).
 - **As a correlation, finite despite the empty cell (`matthews_corr.py`).** The odds
   ratio runs to ∞ on this table's empty English-failure cell; the **Matthews
   correlation coefficient** — identical to the Pearson **φ coefficient** for a 2×2 —

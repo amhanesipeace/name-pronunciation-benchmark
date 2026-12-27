@@ -2456,3 +2456,26 @@ def matthews_phi_2x2(a: int, b: int, c: int, d: int) -> dict:
         return {"phi": 0.0, "mcc": 0.0, "cramers_v": 0.0}
     phi = (a * d - b * c) / math.sqrt(denom_sq)
     return {"phi": phi, "mcc": phi, "cramers_v": abs(phi)}
+
+
+def cohens_h(p1: float, p2: float) -> dict:
+    """**Cohen's h**: the effect size for a difference between two proportions.
+
+    The arcsine (variance-stabilising) effect size for two rates:
+
+        h = 2·arcsin(√p₁) − 2·arcsin(√p₂),
+
+    with the convention small ≈ 0.2, medium ≈ 0.5, large ≈ 0.8 (Cohen 1988). Unlike
+    the odds ratio or risk ratio it is well-behaved at the boundaries — a rate of
+    exactly 1.0 maps to arcsin(1) = π/2 with no blow-up — which suits a recovery rate
+    that sits at the 100% ceiling. It is the proportion analogue of Cohen's d.
+
+    Returns ``{h, magnitude, phi1, phi2}`` where ``magnitude = |h|`` and ``phiᵢ`` are
+    the arcsine-transformed rates. Rates are clamped to [0, 1].
+    """
+    def _t(p: float) -> float:
+        p = min(1.0, max(0.0, p))
+        return 2.0 * math.asin(math.sqrt(p))
+    phi1, phi2 = _t(p1), _t(p2)
+    h = phi1 - phi2
+    return {"h": h, "magnitude": abs(h), "phi1": phi1, "phi2": phi2}

@@ -844,6 +844,17 @@ def test_matthews_corr_on_committed_scores():
     assert res["cramers_v"] == abs(res["phi"])
 
 
+def test_cohens_h_on_committed_scores():
+    import csv
+    from cohens_h import analyse
+    rows = list(csv.DictReader(open("outputs/scores.csv", encoding="utf-8")))
+    res = analyse(rows)
+    assert res["rec_english"] == 20 and res["rec_african"] == 17
+    # An enormous arcsine effect between a 100% and a ~28% recovery rate.
+    assert 1.9 < res["h"] < 2.1
+    assert res["magnitude"] > 0.8
+
+
 def test_hardest_names_runs_on_committed_engine_runs():
     import hardest_names as hn
     for d in hn.DEFAULT_RUNS.values():
