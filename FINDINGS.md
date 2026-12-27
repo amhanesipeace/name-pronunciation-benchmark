@@ -629,6 +629,16 @@ while MMS-isolated and espeak-isolated straddle it (inconclusive).](docs/equival
 - **No engine is `equivalent`** — none has a CI contained in the negligible band,
   so fairness cannot be affirmed for any of them. Full table:
   [`docs/equivalence.md`](docs/equivalence.md).
+- **The mirror image for the gTTS gap (`minimum_effect.py`).** Where TOST asks "is
+  the gap *within* ±δ?", a **minimum-effect (relevance) test** asks the opposite —
+  "is the gap *bigger* than a trivial δ?" — raising the bar above the usual
+  reject-zero test. Bootstrapping the gTTS mean CER gap (observed ≈ 0.363), `H0: gap
+  ≤ δ` is rejected at one-sided p ≈ 1×10⁻⁴ for every δ up to 0.20, and the largest
+  trivial magnitude the gap still clears at 95% one-sided confidence is **≈ 0.30**.
+  So on gTTS the gap is not just non-zero but larger than any character-error
+  difference one could call negligible — δ is a stated judgement call, and this
+  re-expresses the established gap as a relevance claim, not new evidence
+  ([`docs/minimum_effect.md`](docs/minimum_effect.md)).
 
 ### A Bayesian check on the headline gap
 

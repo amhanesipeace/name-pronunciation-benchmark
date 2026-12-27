@@ -2331,3 +2331,42 @@ def normality_report(values: list[float]) -> dict:
         k2, pk = normaltest(values)
         out.update(dagostino_k2=float(k2), dagostino_p=float(pk))
     return out
+
+
+def minimum_effect_test(african: list[float], english: list[float], *,
+                        deltas: tuple[float, ...] = (0.05, 0.10, 0.15, 0.20),
+                        n_boot: int = 10000, seed: int = 0) -> dict:
+    """**Minimum-effect (relevance) test**: is the gap bigger than *trivial*?
+
+    An ordinary significance test rejects "no gap" (gap = 0). That is a low bar —
+    with enough data a negligible gap is "significant". A minimum-effect test
+    raises the bar: for a pre-specified *trivial* magnitude ``δ`` it asks whether
+    the gap **exceeds δ**, i.e. tests ``H0: gap ≤ δ`` against ``H1: gap > δ``. It is
+    the mirror image of the equivalence (TOST) test in ``equivalence.py``, which
+    asks the opposite (is the gap *within* ±δ?).
+
+    Implemented as a seeded percentile bootstrap of the African−English mean CER
+    gap: for each ``δ`` the one-sided p is the share of bootstrap gaps ≤ ``δ`` (with
+    the ``(b+1)/(n+1)`` correction), and ``threshold_95`` is the 5th percentile of
+    the bootstrap gaps — the largest trivial-magnitude the gap still clears at 95%
+    one-sided confidence. Returns ``{observed_gap, threshold_95, p_by_delta,
+    n_boot}``. Returns a safe default when either group is empty.
+    """
+    out = {"observed_gap": 0.0, "threshold_95": 0.0,
+           "p_by_delta": {d: 1.0 for d in deltas}, "n_boot": 0}
+    if not african or not english:
+        return out
+    n_a, n_e = len(african), len(english)
+    rng = random.Random(seed)
+    gaps = []
+    for _ in range(n_boot):
+        ma = sum(african[rng.randrange(n_a)] for _ in range(n_a)) / n_a
+        me = sum(english[rng.randrange(n_e)] for _ in range(n_e)) / n_e
+        gaps.append(ma - me)
+    gaps.sort()
+    p_by_delta = {d: (sum(1 for g in gaps if g <= d) + 1) / (n_boot + 1)
+                  for d in deltas}
+    out.update(observed_gap=mean(african) - mean(english),
+               threshold_95=gaps[int(0.05 * n_boot)],
+               p_by_delta=p_by_delta, n_boot=n_boot)
+    return out

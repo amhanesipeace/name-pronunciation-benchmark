@@ -59,6 +59,7 @@ name-pronunciation-benchmark/
   normality.py          Shapiro-Wilk + D'Agostino K2: is CER normal? (the non-parametric choice, tested)
   multiplicity.py       BH false-discovery-rate across the whole family of engine×language tests
   equivalence.py        TOST: is a non-significant gap actually evidence of fairness?
+  minimum_effect.py     relevance test: is the gap bigger than *trivial*, not just non-zero? (mirror of TOST)
   bootstrap_methods.py  robustness: are the reported CIs an artefact of the method? (BCa)
   hodges_lehmann.py     the rank-test shift estimate + distribution-free CI
   bayesian_gap.py       Bayesian-bootstrap posterior for the gap: P(gap>0), P(PS>0.5)

@@ -29,6 +29,7 @@
 #   make normality        Shapiro-Wilk + D'Agostino K2: is CER normal? (the non-parametric choice, tested)
 #   make multiplicity     BH false-discovery-rate across all engine×language tests
 #   make equivalence      TOST: is a non-significant gap actually evidence of fairness?
+#   make minimum-effect   relevance test: is the gap bigger than *trivial*, not just non-zero?
 #   make bootstrap-methods are the reported CIs robust to the bootstrap method (BCa)?
 #   make bayesian         Bayesian-bootstrap posterior for the gap (P(gap>0))
 #   make bayesian-recovery conjugate Beta-Binomial posterior for the recovery-rate gap
@@ -89,7 +90,7 @@ endef
 
 .PHONY: setup gtts gtts-carrier espeak mms mms-carrier errors test all clean \
         sensitivity forest per-language-forest cross-engine length-check influence partial e-value \
-        power taxonomy recovery-threshold fairness fisher absolute-risk fragility equivalence multiplicity bootstrap-methods bayesian bayesian-recovery \
+        power taxonomy recovery-threshold fairness fisher absolute-risk fragility equivalence minimum-effect multiplicity bootstrap-methods bayesian bayesian-recovery \
         quantile roc brunner ks kuiper quadratic-edf moods ecdf-band dominance wasserstein energy overlap noise-floor metric bland-altman phonetic standardized point-biserial dispersion fligner spec-curve precision homogeneity origin-variance \
         context concentration profile information-gain recovery-agreement \
         hardest concordance reliability replication hodges tail decompose predictive-range tolerance meta summary \
@@ -170,6 +171,9 @@ multiplicity:
 
 equivalence:
 	$(PYTHON) equivalence.py
+
+minimum-effect:
+	$(PYTHON) minimum_effect.py
 
 bootstrap-methods:
 	$(PYTHON) bootstrap_methods.py
@@ -327,6 +331,7 @@ figures:
 	$(PYTHON) absolute_risk.py
 	$(PYTHON) fragility.py
 	$(PYTHON) equivalence.py
+	$(PYTHON) minimum_effect.py
 	$(PYTHON) normality.py
 	$(PYTHON) multiplicity.py
 	$(PYTHON) bootstrap_methods.py

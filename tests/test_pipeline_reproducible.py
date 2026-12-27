@@ -797,6 +797,18 @@ def test_normality_on_committed_scores():
     assert res["english"]["skew"] > res["african"]["skew"]
 
 
+def test_minimum_effect_on_committed_scores():
+    import csv
+    from minimum_effect import analyse
+    rows = list(csv.DictReader(open("outputs/scores.csv", encoding="utf-8")))
+    res = analyse(rows)
+    assert res["n_english"] == 20 and res["n_african"] == 60
+    # The gap clears every trivial threshold; the 95% lower bound is well above 0.2.
+    assert res["observed_gap"] > 0.3
+    assert res["p_by_delta"][0.20] < 0.05
+    assert res["threshold_95"] > 0.25
+
+
 def test_hardest_names_runs_on_committed_engine_runs():
     import hardest_names as hn
     for d in hn.DEFAULT_RUNS.values():
