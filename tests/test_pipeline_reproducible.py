@@ -833,6 +833,17 @@ def test_avg_precision_on_committed_scores():
     assert res["african"]["average_precision"] > res["african"]["baseline"]
 
 
+def test_matthews_corr_on_committed_scores():
+    import csv
+    from matthews_corr import analyse
+    rows = list(csv.DictReader(open("outputs/scores.csv", encoding="utf-8")))
+    res = analyse(rows)
+    assert res["rec_english"] == 20 and res["rec_african"] == 17
+    # Strong positive association, finite despite the empty English-failure cell.
+    assert 0.55 < res["phi"] < 0.70
+    assert res["cramers_v"] == abs(res["phi"])
+
+
 def test_hardest_names_runs_on_committed_engine_runs():
     import hardest_names as hn
     for d in hn.DEFAULT_RUNS.values():

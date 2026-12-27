@@ -23,6 +23,7 @@
 #   make taxonomy         how names fail: recovered / English-sub / garbled
 #   make recovery-threshold  robustness: does the recovery gap survive the CER cutoff?
 #   make fairness         recovery gap as disparate impact + four-fifths + parity
+#   make matthews         phi / Matthews correlation for the recovery 2×2 (finite, correlation-scale)
 #   make fisher           Fisher's exact test + odds ratio for the recovery 2×2 (exact)
 #   make absolute-risk    recovery gap in absolute terms: risk difference, NNE, PAF
 #   make fragility        fragility index: how many name outcomes from losing significance?
@@ -92,7 +93,7 @@ endef
 
 .PHONY: setup gtts gtts-carrier espeak mms mms-carrier errors test all clean \
         sensitivity forest per-language-forest cross-engine length-check influence partial e-value \
-        power taxonomy recovery-threshold fairness fisher absolute-risk fragility equivalence minimum-effect multiplicity bootstrap-methods bayesian bayesian-recovery \
+        power taxonomy recovery-threshold fairness matthews fisher absolute-risk fragility equivalence minimum-effect multiplicity bootstrap-methods bayesian bayesian-recovery \
         quantile roc avg-precision brunner ks kuiper quadratic-edf moods ecdf-band dominance wasserstein energy overlap noise-floor metric bland-altman phonetic standardized point-biserial dispersion fligner spec-curve precision homogeneity origin-variance \
         context concentration hoover profile information-gain recovery-agreement \
         hardest concordance reliability replication hodges tail decompose predictive-range tolerance meta summary \
@@ -155,6 +156,9 @@ recovery-threshold:
 
 fairness:
 	$(PYTHON) fairness_metrics.py
+
+matthews:
+	$(PYTHON) matthews_corr.py
 
 fisher:
 	$(PYTHON) fisher_recovery.py
@@ -335,6 +339,7 @@ figures:
 	$(PYTHON) error_taxonomy.py --run outputs
 	$(PYTHON) recovery_threshold.py --run outputs
 	$(PYTHON) fairness_metrics.py
+	$(PYTHON) matthews_corr.py
 	$(PYTHON) fisher_recovery.py
 	$(PYTHON) absolute_risk.py
 	$(PYTHON) fragility.py

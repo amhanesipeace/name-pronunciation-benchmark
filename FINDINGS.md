@@ -508,6 +508,15 @@ recovered, 22% replaced by English words, 50% garbled](docs/error_taxonomy.png)
   modelling gap; and English sits at the 100% recovery ceiling, so the DI interval is
   driven by the African group's uncertainty
   ([`docs/fairness_metrics.md`](docs/fairness_metrics.md)).
+- **As a correlation, finite despite the empty cell (`matthews_corr.py`).** The odds
+  ratio runs to ∞ on this table's empty English-failure cell; the **Matthews
+  correlation coefficient** — identical to the Pearson **φ coefficient** for a 2×2 —
+  instead reads the table as the correlation between origin and recovery and stays
+  finite: **φ = MCC ≈ 0.62** (|φ| = Cramér's V ≈ 0.62), a strong positive association.
+  It is the binary-outcome analogue of the point-biserial correlation and the measure
+  ML practitioners prefer on imbalanced binary problems. φ is attenuated by the skewed
+  margins, so read it as "strong," not against its 1.0 ceiling
+  ([`docs/matthews_corr.md`](docs/matthews_corr.md)).
 - **Exact, not approximate (`fisher_recovery.py`).** The recovery table has a *zero
   cell* — 0 of 20 English names fail to recover — which is exactly where the χ²/normal
   approximations behind the intervals above, and the sample odds ratio (→ ∞), misfire.

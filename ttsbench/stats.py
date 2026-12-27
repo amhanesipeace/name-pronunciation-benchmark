@@ -2434,3 +2434,25 @@ def average_precision(scores: list[float], labels: list[int]) -> dict:
     out.update(average_precision=ap, baseline=baseline,
                lift=ap / baseline if baseline > 0 else 0.0)
     return out
+
+
+def matthews_phi_2x2(a: int, b: int, c: int, d: int) -> dict:
+    """**Matthews correlation coefficient / φ coefficient** for a 2×2 table.
+
+    For a 2×2 table ``[[a, b], [c, d]]`` the Matthews correlation coefficient and
+    the Pearson φ coefficient are the same number:
+
+        φ = (a·d − b·c) / √[(a+b)(c+d)(a+c)(b+d)],
+
+    the correlation between the two binary variables, on [−1, 1]. It is the binary
+    analogue of the point-biserial correlation, and — unlike the odds ratio, which
+    runs to ∞ on this table's empty English-failure cell — it stays finite and
+    well-defined when a margin cell is zero (only a zero *marginal total* makes it
+    undefined). ``|φ|`` equals Cramér's V for a 2×2. Returns ``{phi, mcc, cramers_v}``
+    (``mcc`` == ``phi``); returns zeros when any marginal total is zero.
+    """
+    denom_sq = (a + b) * (c + d) * (a + c) * (b + d)
+    if denom_sq <= 0:
+        return {"phi": 0.0, "mcc": 0.0, "cramers_v": 0.0}
+    phi = (a * d - b * c) / math.sqrt(denom_sq)
+    return {"phi": phi, "mcc": phi, "cramers_v": abs(phi)}

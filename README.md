@@ -103,6 +103,7 @@ name-pronunciation-benchmark/
   error_taxonomy.py     how names fail: recovered / English-substitution / garble
   recovery_threshold.py robustness: does the recovery gap survive the CER cutoff?
   fairness_metrics.py   recovery gap as disparate impact + four-fifths rule + parity
+  matthews_corr.py      phi / Matthews correlation for the recovery 2×2 (finite, correlation-scale effect size)
   fisher_recovery.py    Fisher's exact test + odds ratio for the recovery 2×2 (exact, zero-cell-safe)
     absolute_risk.py      recovery gap in absolute terms: risk difference, number-needed-to-expose, PAF
   fragility.py          fragility index: how many name outcomes from losing significance?
