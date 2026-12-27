@@ -282,7 +282,12 @@ error? On the gTTS run the Gini of per-name CER is **≈ 0.59**, and African nam
 (75% of the benchmark) carry **≈ 99.5%** of all the character error while English
 names (25% of the benchmark) carry **≈ 0.5%**. This is a descriptive restatement,
 not a new effect — but it is the fairness framing a policy reader asks for
-([docs/error_concentration.md](docs/error_concentration.md)).
+([docs/error_concentration.md](docs/error_concentration.md)). The same Lorenz curve
+has one more interpretable summary (`hoover_index.py`): the **Hoover (Robin Hood)
+index ≈ 0.45** — about **45% of all character error would have to be reassigned**
+across names for every name to bear an equal share, and since the English names sit
+near zero essentially all of it is away from African names
+([docs/hoover_index.md](docs/hoover_index.md)).
 
 **CER as an origin classifier.** The same gap can be read as a classification
 problem: how well does CER alone tell an African name from an English one?

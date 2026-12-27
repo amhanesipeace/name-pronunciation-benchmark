@@ -809,6 +809,17 @@ def test_minimum_effect_on_committed_scores():
     assert res["threshold_95"] > 0.25
 
 
+def test_hoover_index_on_committed_scores():
+    import csv
+    from hoover_index import analyse
+    rows = list(csv.DictReader(open("outputs/scores.csv", encoding="utf-8")))
+    res = analyse(rows)
+    assert res["n"] == 80 and res["n_african"] == 60
+    # ~45% of error would need redistributing; African names carry ~99% of it.
+    assert 0.40 < res["hoover"] < 0.50
+    assert res["african_error_share"] > 0.98
+
+
 def test_hardest_names_runs_on_committed_engine_runs():
     import hardest_names as hn
     for d in hn.DEFAULT_RUNS.values():

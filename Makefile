@@ -62,6 +62,7 @@
 #   make information-gain mutual information: how many bits does origin reveal about the outcome?
 #   make context          does a carrier sentence narrow or close the gTTS gap?
 #   make concentration    Lorenz curve + Gini: how concentrated is the error?
+#   make hoover           Hoover (Robin Hood) index: share of error to redistribute for parity
 #   make concordance      Kendall's W: do the 3 engines agree on the name ranking?
 #   make reliability      ICC: is the raw CER an absolute scale or engine-relative?
 #   make recovery-agreement Fleiss' κ: do the 3 engines agree on which names recover?
@@ -92,7 +93,7 @@ endef
         sensitivity forest per-language-forest cross-engine length-check influence partial e-value \
         power taxonomy recovery-threshold fairness fisher absolute-risk fragility equivalence minimum-effect multiplicity bootstrap-methods bayesian bayesian-recovery \
         quantile roc brunner ks kuiper quadratic-edf moods ecdf-band dominance wasserstein energy overlap noise-floor metric bland-altman phonetic standardized point-biserial dispersion fligner spec-curve precision homogeneity origin-variance \
-        context concentration profile information-gain recovery-agreement \
+        context concentration hoover profile information-gain recovery-agreement \
         hardest concordance reliability replication hodges tail decompose predictive-range tolerance meta summary \
         normality validate check-summary validate-dataset claims figures
 
@@ -265,6 +266,9 @@ context:
 concentration:
 	$(PYTHON) error_concentration.py
 
+hoover:
+	$(PYTHON) hoover_index.py
+
 concordance:
 	$(PYTHON) rank_concordance.py
 
@@ -364,6 +368,7 @@ figures:
 	$(PYTHON) information_gain.py
 	$(PYTHON) context_effect.py
 	$(PYTHON) error_concentration.py
+	$(PYTHON) hoover_index.py
 	$(PYTHON) length_confound.py --run outputs
 	$(PYTHON) orthography_confound.py --run outputs
 	$(PYTHON) influence.py --run outputs

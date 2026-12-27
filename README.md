@@ -109,6 +109,7 @@ name-pronunciation-benchmark/
   comparison_charts.py  engine-comparison + carrier-effect bars (from scores)
   context_effect.py     does a carrier sentence narrow or close the gTTS gap? (paired)
   error_concentration.py Lorenz curve + Gini: how concentrated is the error, and on whom?
+  hoover_index.py       Hoover (Robin Hood) index: share of error to redistribute for parity
   outputs*/             per-run scores.csv + manifest.csv (tracked); audio ignored
   requirements.txt
 ```

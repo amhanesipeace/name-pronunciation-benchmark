@@ -2370,3 +2370,27 @@ def minimum_effect_test(african: list[float], english: list[float], *,
                threshold_95=gaps[int(0.05 * n_boot)],
                p_by_delta=p_by_delta, n_boot=n_boot)
     return out
+
+
+def hoover_index(values: list[float]) -> float:
+    """The **Hoover (Robin Hood) index** of a set of non-negative magnitudes.
+
+    A concentration measure that complements the Gini coefficient
+    (``error_concentration.py``) with a directly interpretable one: the share of
+    the total that would have to be **redistributed** from the above-mean units to
+    the below-mean ones for every unit to carry an equal amount. It is the maximum
+    vertical distance of the Lorenz curve from the line of equality,
+
+        H = Σ|xᵢ − x̄| / (2·Σxᵢ),
+
+    and ranges 0 (perfect equality) to →1 (all mass on one unit). Returns 0.0 when
+    the total is zero or the sample is empty. Assumes ``values ≥ 0`` (CER is).
+    """
+    n = len(values)
+    if n == 0:
+        return 0.0
+    total = sum(values)
+    if total <= 0:
+        return 0.0
+    mu = total / n
+    return sum(abs(x - mu) for x in values) / (2.0 * total)
