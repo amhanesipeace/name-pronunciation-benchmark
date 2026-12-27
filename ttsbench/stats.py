@@ -2301,3 +2301,33 @@ def kuiper_two_sample(a: list[float], b: list[float]) -> dict:
     out.update(statistic=v_stat, d_plus=d_plus, d_minus=d_minus,
                p=min(max(q, 0.0), 1.0), n_a=n_a, n_b=n_b)
     return out
+
+
+def normality_report(values: list[float]) -> dict:
+    """Formally test a sample against the normal distribution.
+
+    The whole repo prefers rank/permutation methods on the stated grounds that
+    CER is skewed and bounded — "the normality assumption of a t-test does not
+    hold". This turns that assertion into a test rather than an eyeball claim:
+    the **Shapiro–Wilk** test (the most powerful general normality test at these
+    sample sizes) and **D'Agostino–Pearson's K²** (which combines skewness and
+    kurtosis), alongside the raw sample **skewness** and **excess kurtosis**.
+
+    Wraps ``scipy.stats`` (``shapiro``, ``normaltest``, ``skew``, ``kurtosis``).
+    Returns ``{shapiro_w, shapiro_p, dagostino_k2, dagostino_p, skew, kurtosis,
+    n}``. ``dagostino_*`` are ``None`` when ``n < 8`` (the test is undefined); a
+    small p on either test rejects normality.
+    """
+    from scipy.stats import kurtosis, normaltest, shapiro, skew
+    n = len(values)
+    out = {"shapiro_w": None, "shapiro_p": None, "dagostino_k2": None,
+           "dagostino_p": None, "skew": None, "kurtosis": None, "n": n}
+    if n < 3:
+        return out
+    w, pw = shapiro(values)
+    out.update(shapiro_w=float(w), shapiro_p=float(pw),
+               skew=float(skew(values)), kurtosis=float(kurtosis(values)))
+    if n >= 8:
+        k2, pk = normaltest(values)
+        out.update(dagostino_k2=float(k2), dagostino_p=float(pk))
+    return out

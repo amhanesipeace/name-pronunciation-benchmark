@@ -26,6 +26,7 @@
 #   make fisher           Fisher's exact test + odds ratio for the recovery 2×2 (exact)
 #   make absolute-risk    recovery gap in absolute terms: risk difference, NNE, PAF
 #   make fragility        fragility index: how many name outcomes from losing significance?
+#   make normality        Shapiro-Wilk + D'Agostino K2: is CER normal? (the non-parametric choice, tested)
 #   make multiplicity     BH false-discovery-rate across all engine×language tests
 #   make equivalence      TOST: is a non-significant gap actually evidence of fairness?
 #   make bootstrap-methods are the reported CIs robust to the bootstrap method (BCa)?
@@ -92,7 +93,7 @@ endef
         quantile roc brunner ks kuiper quadratic-edf moods ecdf-band dominance wasserstein energy overlap noise-floor metric bland-altman phonetic standardized point-biserial dispersion fligner spec-curve precision homogeneity origin-variance \
         context concentration profile information-gain recovery-agreement \
         hardest concordance reliability replication hodges tail decompose predictive-range tolerance meta summary \
-        validate check-summary validate-dataset claims figures
+        normality validate check-summary validate-dataset claims figures
 
 setup:
 	$(PYTHON) -m pip install -r requirements.txt
@@ -160,6 +161,9 @@ absolute-risk:
 
 fragility:
 	$(PYTHON) fragility.py
+
+normality:
+	$(PYTHON) normality.py
 
 multiplicity:
 	$(PYTHON) multiplicity.py
@@ -323,6 +327,7 @@ figures:
 	$(PYTHON) absolute_risk.py
 	$(PYTHON) fragility.py
 	$(PYTHON) equivalence.py
+	$(PYTHON) normality.py
 	$(PYTHON) multiplicity.py
 	$(PYTHON) bootstrap_methods.py
 	$(PYTHON) bayesian_gap.py

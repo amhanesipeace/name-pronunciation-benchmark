@@ -785,6 +785,18 @@ def test_kuiper_on_committed_scores():
     assert res["p"] < 1e-6
 
 
+def test_normality_on_committed_scores():
+    import csv
+    from normality import analyse
+    rows = list(csv.DictReader(open("outputs/scores.csv", encoding="utf-8")))
+    res = analyse(rows)
+    assert res["english"]["n"] == 20 and res["african"]["n"] == 60
+    # Both groups reject normality; English is the more extreme spike.
+    assert res["english"]["shapiro_p"] < 1e-3
+    assert res["african"]["shapiro_p"] < 1e-3
+    assert res["english"]["skew"] > res["african"]["skew"]
+
+
 def test_hardest_names_runs_on_committed_engine_runs():
     import hardest_names as hn
     for d in hn.DEFAULT_RUNS.values():

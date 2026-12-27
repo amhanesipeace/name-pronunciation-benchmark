@@ -76,6 +76,17 @@ reported with a **95% bootstrap confidence interval** (see
 exactly the saturated isolated-word runs flagged below — the uncertainty
 quantification independently confirms which gaps are real.
 
+**The non-parametric choice is tested, not assumed (`normality.py`).** The whole repo
+prefers rank and permutation methods because CER is skewed and bounded. That is put to
+a formal test per group: **Shapiro–Wilk** and **D'Agostino–Pearson K²** both reject
+normality decisively — English is a near-degenerate spike at zero (Shapiro W ≈ 0.24,
+p ≈ 3×10⁻⁹; skewness ≈ 4.1, excess kurtosis ≈ 15) and African is right-skewed and
+heavy-tailed (W ≈ 0.87, p ≈ 1×10⁻⁵; skewness ≈ 1.5, excess kurtosis ≈ 2.9). So a
+t-test or parametric CI on either group would rest on an assumption the data violate
+by a wide margin — the rank-based tooling is a measured requirement, not a preference,
+and it is one reason Hedges' g below is read only loosely
+([`docs/normality.md`](docs/normality.md)).
+
 **A cross-walk for readers from the parametric tradition (`standardized_effect.py`).**
 The rank-based effect sizes are primary, but much of the bias literature reports a
 standardized mean difference, so the repo also provides **Hedges' g** (the
