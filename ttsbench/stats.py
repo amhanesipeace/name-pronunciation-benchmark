@@ -2479,3 +2479,51 @@ def cohens_h(p1: float, p2: float) -> dict:
     phi1, phi2 = _t(p1), _t(p2)
     h = phi1 - phi2
     return {"h": h, "magnitude": abs(h), "phi1": phi1, "phi2": phi2}
+
+
+def _jeffreys_label(bf10: float) -> str:
+    """Jeffreys' (1961) descriptive grade for a Bayes factor in favour of H1."""
+    bf = bf10 if bf10 >= 1 else 1.0 / bf10
+    if bf < 1:
+        return "no evidence"
+    if bf < 3:
+        return "anecdotal"
+    if bf < 10:
+        return "moderate"
+    if bf < 30:
+        return "strong"
+    if bf < 100:
+        return "very strong"
+    return "decisive"
+
+
+def bayes_factor_2x2(a_rec: int, a_fail: int, b_rec: int, b_fail: int) -> dict:
+    """**Bayes factor** for a 2×2 recovery table (two independent binomials).
+
+    An *evidence ratio* rather than a posterior probability — the complement to the
+    Bayesian posteriors in ``bayesian_recovery.py`` / ``bayesian_gap.py`` (which
+    report P(gap > 0)). It compares two models of the recovery counts with uniform
+    Beta(1, 1) priors:
+
+    - **H1** — the two groups have *different* recovery rates (independent rates);
+    - **H0** — the two groups share *one* recovery rate.
+
+    Under independent-binomial sampling the shared binomial coefficients cancel, so
+    the Bayes factor in favour of H1 has the closed form
+
+        BF₁₀ = B(a_rec+1, a_fail+1)·B(b_rec+1, b_fail+1) / B(a_rec+b_rec+1, a_fail+b_fail+1)
+
+    (``B`` the Beta function; computed via ``betaln`` for stability). Returns
+    ``{bf10, ln_bf10, log10_bf10, interpretation}`` with Jeffreys' descriptive grade.
+    Returns a neutral BF of 1 when a group is empty.
+    """
+    from scipy.special import betaln
+    if (a_rec + a_fail) < 1 or (b_rec + b_fail) < 1:
+        return {"bf10": 1.0, "ln_bf10": 0.0, "log10_bf10": 0.0,
+                "interpretation": "no evidence"}
+    ln_bf10 = (betaln(a_rec + 1, a_fail + 1) + betaln(b_rec + 1, b_fail + 1)
+               - betaln(a_rec + b_rec + 1, a_fail + b_fail + 1))
+    bf10 = math.exp(ln_bf10)
+    return {"bf10": bf10, "ln_bf10": float(ln_bf10),
+            "log10_bf10": float(ln_bf10 / math.log(10)),
+            "interpretation": _jeffreys_label(bf10)}

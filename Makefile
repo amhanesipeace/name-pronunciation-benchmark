@@ -35,6 +35,7 @@
 #   make bootstrap-methods are the reported CIs robust to the bootstrap method (BCa)?
 #   make bayesian         Bayesian-bootstrap posterior for the gap (P(gap>0))
 #   make bayesian-recovery conjugate Beta-Binomial posterior for the recovery-rate gap
+#   make bayes-factor     Bayes factor for the recovery 2×2: weight of evidence (different vs shared rate)
 #   make quantile         quantile treatment effect: where in the distribution the gap sits
 #   make predictive-range prediction interval: CER to expect for the next unseen name
 #   make tolerance        tolerance bound: what CER ceiling covers most names of a group?
@@ -94,7 +95,7 @@ endef
 
 .PHONY: setup gtts gtts-carrier espeak mms mms-carrier errors test all clean \
         sensitivity forest per-language-forest cross-engine length-check influence partial e-value \
-        power taxonomy recovery-threshold fairness matthews cohens-h fisher absolute-risk fragility equivalence minimum-effect multiplicity bootstrap-methods bayesian bayesian-recovery \
+        power taxonomy recovery-threshold fairness matthews cohens-h fisher absolute-risk fragility equivalence minimum-effect multiplicity bootstrap-methods bayesian bayesian-recovery bayes-factor \
         quantile roc avg-precision brunner ks kuiper quadratic-edf moods ecdf-band dominance wasserstein energy overlap noise-floor metric bland-altman phonetic standardized point-biserial dispersion fligner spec-curve precision homogeneity origin-variance \
         context concentration hoover profile information-gain recovery-agreement \
         hardest concordance reliability replication hodges tail decompose predictive-range tolerance meta summary \
@@ -193,6 +194,9 @@ bayesian:
 
 bayesian-recovery:
 	$(PYTHON) bayesian_recovery.py
+
+bayes-factor:
+	$(PYTHON) bayes_factor.py
 
 quantile:
 	$(PYTHON) quantile_gap.py
@@ -355,6 +359,7 @@ figures:
 	$(PYTHON) bootstrap_methods.py
 	$(PYTHON) bayesian_gap.py
 	$(PYTHON) bayesian_recovery.py
+	$(PYTHON) bayes_factor.py
 	$(PYTHON) quantile_gap.py
 	$(PYTHON) roc_origin.py
 	$(PYTHON) avg_precision.py

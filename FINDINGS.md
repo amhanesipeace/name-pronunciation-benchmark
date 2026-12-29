@@ -696,6 +696,16 @@ P(African recovers less often) **> 0.9999**. Flat prior, so it tracks the
 frequentist intervals; a probabilistic restatement, not a causal claim
 ([`docs/bayesian_recovery.md`](docs/bayesian_recovery.md)).
 
+Posteriors answer "how probable is the gap?"; a **Bayes factor** answers the
+complementary "how much do the data move the evidence?" (`bayes_factor.py`).
+Comparing a model with *different* recovery rates against one *shared* rate (uniform
+Beta(1, 1) priors) gives **BF₁₀ ≈ 1.4×10⁷** (log₁₀ ≈ 7.1) — the recovery counts are
+about ten-million times more likely under different rates, "decisive" on Jeffreys'
+scale. The exact magnitude depends on the prior (a different reasonable prior shifts
+it by orders of magnitude without changing the grade), so the *grade* is the claim,
+not the digits — a third inferential paradigm agreeing with the frequentist and
+posterior readings ([`docs/bayes_factor.md`](docs/bayes_factor.md)).
+
 ## Is it the name, or the vendor? (cross-engine agreement)
 
 If the difficulty were just one vendor's quirk, two unrelated systems would fail

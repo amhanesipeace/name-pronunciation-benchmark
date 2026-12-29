@@ -64,6 +64,7 @@ name-pronunciation-benchmark/
   hodges_lehmann.py     the rank-test shift estimate + distribution-free CI
   bayesian_gap.py       Bayesian-bootstrap posterior for the gap: P(gap>0), P(PS>0.5)
   bayesian_recovery.py  conjugate Beta-Binomial posterior for the recovery-rate gap + rate ratio
+  bayes_factor.py       Bayes factor for the recovery 2×2: weight of evidence (different vs shared rate)
   quantile_gap.py       quantile treatment effect: where in the distribution the gap sits
   predictive_range.py   prediction interval: what CER to expect for the next unseen name
   tolerance_interval.py tolerance bound: what CER ceiling covers most names of a group?
